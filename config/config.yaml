@@ -1,0 +1,25 @@
+# Posture Guardian Engine Configuration
+
+# Camera settings
+camera_index: 0
+target_fps: 15
+
+# Calibration settings
+calibration_window_seconds: 5.0
+
+# Alert and timing settings
+alert_duration_seconds: 30.0
+grace_period_seconds: 2.0
+
+# Thresholds for specific deviations
+thresholds:
+  lateral_head_tilt:
+    threshold_value: 10.0
+  shoulder_tilt:
+    threshold_value: 8.0
+  trunk_lean:
+    threshold_value: 12.0
+  forward_head:
+    threshold_value: 15.0
+  slouch:
+    threshold_value: 15.0

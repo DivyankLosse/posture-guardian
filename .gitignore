@@ -1,0 +1,18 @@
+# MediaPipe model file
+build/
+dist/
+packaging/build/
+packaging/dist/
+
+# Debug output
+debug_frame.jpg
+
+# Runtime output data
+session_stats.json
+
+# Python standard ignores
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/

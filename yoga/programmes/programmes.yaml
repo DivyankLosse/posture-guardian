@@ -1,0 +1,79 @@
+seven_days_of_moving:
+  title: "Seven days of moving"
+  blurb: "A short mixed practice each day, with rest built in."
+  goal: "daily"
+  days:
+    - label: "Find your base"
+      poses: [mountain_pose, tree_pose, warrior_two]
+    - label: "Open up"
+      poses: [standing_forward_fold, chair_pose, childs_pose]
+    - label: "Rest"
+      poses: []
+    - label: "Steady legs"
+      poses: [triangle_pose, low_lunge, downward_dog]
+    - label: "Ground down"
+      poses: [plank_pose, cobra_pose, childs_pose]
+    - label: "Balance"
+      poses: [tree_pose, warrior_three, seated_forward_fold]
+    - label: "Wind down"
+      poses: [standing_forward_fold, bridge_pose, childs_pose]
+
+building_strength:
+  title: "Building strength"
+  blurb: "Holds that ask something of you, three days on, one off."
+  goal: "strength"
+  days:
+    - label: "Foundations"
+      poses: [mountain_pose, plank_pose, chair_pose]
+    - label: "Push"
+      poses: [warrior_two, downward_dog, boat_pose]
+    - label: "Rest"
+      poses: []
+    - label: "Hold longer"
+      poses: [plank_pose, warrior_one, bridge_pose]
+    - label: "Core"
+      poses: [boat_pose, chair_pose, cobra_pose]
+    - label: "Rest"
+      poses: []
+    - label: "Put it together"
+      poses: [plank_pose, downward_dog, warrior_three]
+
+open_and_lengthen:
+  title: "Open and lengthen"
+  blurb: "Folds and openers, held long enough to matter."
+  goal: "flexibility"
+  days:
+    - label: "Ease in"
+      poses: [triangle_pose, standing_forward_fold, childs_pose]
+    - label: "Hips and hamstrings"
+      poses: [low_lunge, standing_forward_fold, seated_forward_fold]
+    - label: "Rest"
+      poses: []
+    - label: "Open the front"
+      poses: [cobra_pose, bridge_pose, childs_pose]
+    - label: "Lengthen the back"
+      poses: [downward_dog, standing_forward_fold, seated_forward_fold]
+    - label: "Rest"
+      poses: []
+    - label: "Full length"
+      poses: [triangle_pose, low_lunge, childs_pose]
+
+wind_down:
+  title: "Wind down"
+  blurb: "Slower, grounded shapes for the end of the day."
+  goal: "calm"
+  days:
+    - label: "Let the day go"
+      poses: [mountain_pose, standing_forward_fold, childs_pose]
+    - label: "Settle"
+      poses: [standing_forward_fold, seated_forward_fold, childs_pose]
+    - label: "Rest"
+      poses: []
+    - label: "Soften the spine"
+      poses: [cobra_pose, bridge_pose, childs_pose]
+    - label: "Quiet legs"
+      poses: [standing_forward_fold, bridge_pose, seated_forward_fold]
+    - label: "Rest"
+      poses: []
+    - label: "Ground"
+      poses: [mountain_pose, childs_pose, seated_forward_fold]

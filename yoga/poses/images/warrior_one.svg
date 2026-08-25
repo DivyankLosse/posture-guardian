@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 320" width="250" height="320" role="img" aria-label="Warrior one seen from the side: front knee bent over the ankle, back leg straight behind, torso upright and arms reaching overhead.">
+  <rect width="250" height="320" fill="#211E1A"/>
+  <text x="125" y="24" fill="#6B665E" font-family="Consolas, monospace" font-size="11" letter-spacing="1.4" text-anchor="middle">SIDE ON TO THE CAMERA</text>
+  <line x1="18" y1="292" x2="232" y2="292" stroke="#3A352F" stroke-width="1.5"/>
+
+  <line x1="132" y1="170" x2="118" y2="44" stroke="#C9A227" stroke-width="1" stroke-dasharray="3 6" opacity="0.5"/>
+
+  <g fill="none" stroke="#9C9689" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="124" cy="88" r="15"/>
+    <line x1="127" y1="103" x2="129" y2="116"/>
+  </g>
+
+  <g fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="129" y1="116" x2="113" y2="46"/>
+    <line x1="129" y1="116" x2="132" y2="170"/>
+    <line x1="132" y1="170" x2="84" y2="222"/>
+    <line x1="84" y1="222" x2="80" y2="288"/>
+    <line x1="132" y1="170" x2="222" y2="288"/>
+  </g>
+
+  <line x1="80" y1="288" x2="62" y2="290" stroke="#9C9689" stroke-width="4" stroke-linecap="round"/>
+  <line x1="222" y1="288" x2="236" y2="290" stroke="#9C9689" stroke-width="4" stroke-linecap="round"/>
+
+  <g fill="#C9A227">
+    <circle cx="113" cy="46" r="5"/>
+    <circle cx="129" cy="116" r="5.5"/>
+    <circle cx="132" cy="170" r="5.5"/>
+    <circle cx="84" cy="222" r="6"/>
+    <circle cx="80" cy="288" r="5"/>
+    <circle cx="177" cy="229" r="5"/>
+    <circle cx="222" cy="288" r="5"/>
+  </g>
+</svg>

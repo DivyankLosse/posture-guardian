@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 240" width="300" height="240" role="img" aria-label="Downward dog seen from the side: hands and feet on the floor, hips lifted high into an inverted V, arms and legs straight.">
+  <rect width="300" height="240" fill="#211E1A"/>
+  <text x="150" y="22" fill="#6B665E" font-family="Consolas, monospace" font-size="11" letter-spacing="1.4" text-anchor="middle">SIDE ON TO THE CAMERA</text>
+  <line x1="20" y1="212" x2="280" y2="212" stroke="#3A352F" stroke-width="1.5"/>
+
+  <line x1="42" y1="206" x2="152" y2="52" stroke="#C9A227" stroke-width="1" stroke-dasharray="3 6" opacity="0.5"/>
+
+  <g fill="none" stroke="#9C9689" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="82" cy="146" r="14"/>
+  </g>
+
+  <g fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="42" y1="206" x2="98" y2="128"/>
+    <line x1="98" y1="128" x2="152" y2="52"/>
+    <line x1="152" y1="52" x2="204" y2="130"/>
+    <line x1="204" y1="130" x2="256" y2="206"/>
+  </g>
+
+  <line x1="42" y1="206" x2="30" y2="208" stroke="#9C9689" stroke-width="4" stroke-linecap="round"/>
+  <line x1="256" y1="206" x2="270" y2="208" stroke="#9C9689" stroke-width="4" stroke-linecap="round"/>
+
+  <g fill="#C9A227">
+    <circle cx="42" cy="206" r="5"/>
+    <circle cx="98" cy="128" r="5.5"/>
+    <circle cx="152" cy="52" r="6"/>
+    <circle cx="204" cy="130" r="5.5"/>
+    <circle cx="256" cy="206" r="5"/>
+  </g>
+</svg>

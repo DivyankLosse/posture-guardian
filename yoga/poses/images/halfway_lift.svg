@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320" role="img" aria-label="Pose illustration">
+  <rect width="260" height="320" fill="#211E1A"/>
+  <line x1="16" y1="296" x2="244" y2="296" stroke="#3A352F" stroke-width="1.5"/>
+  <line x1="24" y1="184" x2="236" y2="184" stroke="#C9A227" stroke-width="1" stroke-dasharray="3 6" opacity="0.55"/>
+  <g fill="none" stroke="#9C9689" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="54" cy="180" r="16"/>
+    <line x1="72" y1="182" x2="140" y2="186"/>
+    <line x1="54" y1="180" x2="72" y2="182"/>
+    <line x1="80" y1="186" x2="80" y2="186"/>
+  </g>
+  <g fill="#9C9689"><circle cx="49" cy="178" r="1.6"/><circle cx="59" cy="178" r="1.6"/></g>
+  <g fill="none" stroke="#C9A227" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="80" y1="186" x2="104" y2="222"/>
+    <line x1="104" y1="222" x2="128" y2="252"/>
+    <line x1="80" y1="186" x2="104" y2="222"/>
+    <line x1="104" y1="222" x2="128" y2="252"/>
+    <line x1="140" y1="186" x2="140" y2="238"/>
+    <line x1="140" y1="238" x2="140" y2="294"/>
+    <line x1="140" y1="186" x2="140" y2="238"/>
+    <line x1="140" y1="238" x2="140" y2="294"/>
+  </g>
+  <g fill="#C9A227">
+    <circle cx="104" cy="222" r="4"/>
+    <circle cx="104" cy="222" r="4"/>
+    <circle cx="128" cy="252" r="4"/>
+    <circle cx="128" cy="252" r="4"/>
+    <circle cx="140" cy="238" r="4"/>
+    <circle cx="140" cy="238" r="4"/>
+    <circle cx="140" cy="294" r="4"/>
+    <circle cx="140" cy="294" r="4"/>
+  </g>
+</svg>
