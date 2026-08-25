@@ -189,6 +189,11 @@ class StatTile(QFrame):
         self.setStyleSheet(card_style(name, background=PANEL, border=BORDER,
                                       radius=RADIUS_CARD))
 
+        # Fixed vertically: in a column layout a tile would otherwise stretch
+        # to fill the height and read as an empty panel with a number in it.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred,
+                           QSizePolicy.Policy.Fixed)
+
         colour = TONES.get(tone, INK)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(SPACE_LG, SPACE_LG, SPACE_LG, SPACE_LG)

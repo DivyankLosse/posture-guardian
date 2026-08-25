@@ -339,39 +339,39 @@ class YogaModeWindow(QWidget):
         layout.setContentsMargins(40, 40, 40, 40)
         layout.setSpacing(24)
         
-        # 1) Top bar with back button for menu page
-        menu_top_bar = QWidget()
-        menu_top_layout = QHBoxLayout(menu_top_bar)
-        menu_top_layout.setContentsMargins(0, 0, 0, 0)
-        
-        self.menu_back_btn = QPushButton("← Back to modes")
-        self.menu_back_btn.setStyleSheet(button_style(
-            radius=RADIUS_LG,
-            padding=f"{SPACE_SM - 2}px {SPACE_MD}px"
-        ))
-        self.menu_back_btn.clicked.connect(self.returned_to_menu.emit)
-        
-        menu_top_layout.addWidget(self.menu_back_btn)
-        menu_top_layout.addStretch()
-        layout.addWidget(menu_top_bar)
-        
+        # No back button: Align navigates with its sidebar, and the old
+        # "Back to modes" chooser no longer exists.
         records = read_records()
-            
+
         from datetime import datetime, timezone
-        now = datetime.now(timezone.utc)
-        streak_summary = summarize_streak(local_practice_dates(records), now.astimezone().date())
-        
-        s_lines = streak_line(streak_summary).split('\n')
-        
-        streak_tile = StatTile(s_lines[0], s_lines[1])
-        # Add spark icon
-        from common.icons import icon_pixmap
         from common.theme import ICON_SM
-        spark_icon = QLabel()
-        spark_icon.setPixmap(icon_pixmap("spark", AMBER, ICON_SM))
-        streak_tile.layout().insertWidget(0, spark_icon, 0, Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(streak_tile)
-        
+        from common.icons import icon_pixmap
+
+        now = datetime.now(timezone.utc)
+        summary = summarize_streak(local_practice_dates(records),
+                                   now.astimezone().date())
+
+        header = QHBoxLayout()
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(SPACE_MD)
+        spark = QLabel()
+        spark.setPixmap(icon_pixmap("spark", AMBER, ICON_SM))
+        spark.setStyleSheet("border: none;")
+        header.addWidget(spark, 0, Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(SectionHeader("Your practice", eyebrow="align"), 1)
+        layout.addLayout(header)
+
+        # Three compact tiles rather than one full-width banner: the streak
+        # is a number, and a number belongs in a StatTile.
+        tiles = QHBoxLayout()
+        tiles.setSpacing(SPACE_MD)
+        tiles.addWidget(StatTile(str(summary.current_streak), "day streak",
+                                 tone="accent" if summary.current_streak else "idle"))
+        tiles.addWidget(StatTile(f"{summary.days_this_week}/7", "last 7 days"))
+        tiles.addWidget(StatTile(str(summary.longest_streak), "best streak"))
+        tiles.addStretch()
+        layout.addLayout(tiles)
+
         self.prog_section = QWidget()
         prog_layout = QVBoxLayout(self.prog_section)
         prog_layout.setContentsMargins(0, 0, 0, 0)
