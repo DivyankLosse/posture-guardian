@@ -16,8 +16,6 @@ No account. No cloud. No video ever leaves your computer.
 
 ---
 
-> The screenshots below show the previous design and will be replaced once the redesign is reviewed.
-
 ## Two apps, one idea
 
 |  | **Poise** | **Align** |
@@ -44,13 +42,13 @@ A floating widget watches you from the corner of the screen. It learns how you n
 ## Align
 
 <div align="center">
-<img src="docs/screenshots/align-poses.png" alt="Align pose browser" width="880">
+<img src="docs/screenshots/redesign-poses.png" alt="Align pose browser with search, category pills and pose cards" width="880">
 </div>
 
 **Fifty poses**, each with an original illustration drawn for this project. Filter by category, search by name, and the grid reflows to fit your window.
 
 <div align="center">
-<img src="docs/screenshots/align-home.png" alt="Align home with streak and today's practice" width="880">
+<img src="docs/screenshots/redesign-today.png" alt="Align Today page: streak tiles and the day's programme card" width="880">
 </div>
 
 Pick a goal — build strength, get flexible, move every day, wind down — and Align suggests a programme. Each day is a short sequence played back to back. Align can read the next pose aloud through the system speech engine; that path is not yet tested on Windows.
@@ -58,7 +56,7 @@ Pick a goal — build strength, get flexible, move every day, wind down — and 
 **Streaks that don't punish you.** Miss a day and your streak survives; miss two and it starts again. People skip practice because they're ill or injured, and an app that scolds them for it gets deleted.
 
 <div align="center">
-<img src="docs/screenshots/align-log.png" alt="Align practice log" width="880">
+<img src="docs/screenshots/redesign-practice-log.png" alt="Align practice log in its empty state" width="880">
 </div>
 
 ---
