@@ -12,20 +12,18 @@ this shell only decides what is on screen.
 import sys
 from typing import Optional
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QHBoxLayout, QLabel, QPushButton,
-    QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget,
 )
+from qfluentwidgets import NavigationItemPosition, NavigationInterface, Theme, setTheme, setThemeColor
 
 from align.onboarding import GoalChooser
-from common.icons import set_button_icon
+from common.icons import icon
 from common.paths import ALIGN_DIR_NAME, migrate_legacy_data, resource_path
 from common.preferences import get_goal, load_preferences, save_preferences
 from common.theme import (
-    AMBER, BG, BORDER, INK, INK_MUTED, PANEL, RADIUS_MD, SIDEBAR_WIDTH,
-    SIZE_BODY, SIZE_H3, SPACE_LG, SPACE_MD, SPACE_SM, SPACE_XL,
-    body_font, display_font,
+    AMBER, BG, BORDER, INK, INK_MUTED, PANEL, SIDEBAR_WIDTH,
+    SIZE_H3, SPACE_LG, SPACE_XL, display_font,
 )
 from yoga.poses.loader import load_pose_library
 from yoga.pose_extraction.full_body_extractor import FullBodyExtractor
@@ -36,32 +34,17 @@ from yoga.ui.yoga_mode_window import YogaModeWindow
 APP_NAME = "Align"
 
 HOME, POSES, LOG = 0, 1, 2
-
-
-def nav_button_style(selected: bool) -> str:
-    """A selected item is marked by an amber left edge and brighter text --
-    no filled pill, in keeping with the border-led design."""
-    colour = INK if selected else INK_MUTED
-    edge = AMBER if selected else "transparent"
-    return f"""
-        QPushButton {{
-            background-color: transparent;
-            border: none;
-            border-left: 2px solid {edge};
-            color: {colour};
-            text-align: left;
-            padding: {SPACE_SM}px {SPACE_MD}px;
-            border-radius: 0px;
-        }}
-        QPushButton:hover {{ color: {INK}; }}
-    """
+NAV_KEYS = ("home", "poses", "log")
+GOAL_KEY = "goal"
 
 
 class AlignApp(QWidget):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
+        setTheme(Theme.DARK)
+        setThemeColor(AMBER)
         self.setWindowTitle(APP_NAME)
-        self.setStyleSheet(f"background-color: {BG};")
+        self.setStyleSheet(f"* {{ background-color: {BG}; }} QLabel {{ background: transparent; }}")
         self.resize(1180, 780)
 
         self.prefs = load_preferences()
@@ -117,12 +100,11 @@ class AlignApp(QWidget):
     def _build_sidebar(self) -> QWidget:
         bar = QWidget()
         bar.setFixedWidth(SIDEBAR_WIDTH)
-        bar.setStyleSheet(
-            f"background-color: {PANEL}; border-right: 1px solid {BORDER};")
+        bar.setStyleSheet(f"background-color: {PANEL};")
 
         layout = QVBoxLayout(bar)
         layout.setContentsMargins(0, SPACE_XL, 0, SPACE_LG)
-        layout.setSpacing(SPACE_LG)
+        layout.setSpacing(0)
 
         wordmark = QLabel(APP_NAME)
         wordmark.setFont(display_font(SIZE_H3))
@@ -130,58 +112,33 @@ class AlignApp(QWidget):
             f"color: {INK}; border: none; padding-left: {SPACE_LG}px;")
         layout.addWidget(wordmark)
 
-        self.nav_group = QButtonGroup(self)
-        self.nav_group.setExclusive(True)
-        self.nav_buttons: list[QPushButton] = []
-        for index, (label, icon_name) in enumerate(
-                (("Home", "home"), ("Poses", "grid"), ("Practice log", "clock"))):
-            button = QPushButton(f"  {label}")
-            button.setCheckable(True)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setFont(body_font(SIZE_BODY))
-            set_button_icon(button, icon_name, INK_MUTED)
-            button.setStyleSheet(nav_button_style(index == HOME))
-            button.setChecked(index == HOME)
-            button.clicked.connect(lambda _=False, i=index: self.go_to(i))
-            self.nav_group.addButton(button, index)
-            self.nav_buttons.append(button)
-            layout.addWidget(button)
+        self.nav = NavigationInterface(bar, showMenuButton=False, showReturnButton=False, collapsible=False)
+        self.nav.setExpandWidth(SIDEBAR_WIDTH)
+        for key, (label, icon_name) in zip(NAV_KEYS, (("Home", "home"), ("Poses", "grid"), ("Practice log", "clock"))):
+            self.nav.addItem(key, icon(icon_name, INK_MUTED), label,
+                             onClick=lambda _=False, i=NAV_KEYS.index(key): self.go_to(i))
+        layout.addWidget(self.nav, stretch=1)
+        self.nav.setCurrentItem(NAV_KEYS[HOME])
 
-        layout.addStretch()
-
-        self.goal_button = QPushButton()
-        self.goal_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.goal_button.setFont(body_font(SIZE_BODY))
-        set_button_icon(self.goal_button, "goal", INK_MUTED)
-        self.goal_button.setStyleSheet(f"""
-            QPushButton {{
-                background-color: transparent;
-                border: 1px solid {BORDER};
-                border-radius: {RADIUS_MD}px;
-                color: {INK_MUTED};
-                text-align: left;
-                padding: {SPACE_SM}px {SPACE_MD}px;
-                margin-left: {SPACE_MD}px;
-                margin-right: {SPACE_MD}px;
-            }}
-            QPushButton:hover {{ border-color: {AMBER}; color: {INK}; }}
-        """)
-        self.goal_button.clicked.connect(self.show_goal_chooser)
-        layout.addWidget(self.goal_button)
-        self.update_goal_button()
+        self.add_goal_item()
         return bar
+
+    def add_goal_item(self) -> None:
+        goal = get_goal(self.prefs.goal)
+        self.nav.addItem(GOAL_KEY, icon("goal", INK_MUTED),
+                         goal.title if goal else "Choose a goal",
+                         onClick=self.show_goal_chooser, selectable=False,
+                         position=NavigationItemPosition.BOTTOM)
 
     def update_goal_button(self) -> None:
         goal = get_goal(self.prefs.goal)
-        self.goal_button.setText(f"  {goal.title}" if goal else "  Choose a goal")
+        self.nav.widget(GOAL_KEY).setText(goal.title if goal else "Choose a goal")
 
     # ---------- navigation ----------
 
     def go_to(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
-        for position, button in enumerate(self.nav_buttons):
-            button.setChecked(position == index)
-            button.setStyleSheet(nav_button_style(position == index))
+        self.nav.setCurrentItem(NAV_KEYS[index])
 
     def start_pose(self, pose_id: str) -> None:
         """Chosen from the browser: hand off to the practice view. The

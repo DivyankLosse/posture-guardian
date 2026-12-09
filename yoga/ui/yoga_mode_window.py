@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout,
 from PySide6.QtCore import QTimer, Qt, Signal
 from PySide6.QtGui import QImage, QPixmap, QKeyEvent, QFont, QFontMetrics
 from PySide6.QtSvgWidgets import QSvgWidget
+from qfluentwidgets import CardWidget, CaptionLabel, PushButton, StrongBodyLabel, TitleLabel
 
 from yoga.orchestrator.yoga_engine import YogaSessionEngine, FrameStatus
 from yoga.models.pose_definition import PoseDefinition
@@ -205,65 +206,51 @@ def get_initial_category(goal_key: str, available_cats: list[str]) -> str:
 
 
 
-class PoseCard(Card):
+class PoseCard(CardWidget):
     chosen = Signal()
 
     def __init__(self, pose):
-        super().__init__(interactive=True)
-        
+        super().__init__()
         self.setFixedHeight(CARD_HEIGHT_POSE)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        
-        self.body.setContentsMargins(0, 0, 0, 0)
-        self.body.setSpacing(0)
-        
-        # Art area
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(SPACE_MD, SPACE_MD, SPACE_MD, SPACE_MD)
+        layout.setSpacing(SPACE_SM)
+
         art_area = QWidget()
         art_area.setFixedHeight(POSE_ART_HEIGHT)
-        art_area.setStyleSheet(f"background-color: {ART_WELL}; border-bottom: 1{'px'} solid {BORDER}; border-top-left-radius: {RADIUS_MD}px; border-top-right-radius: {RADIUS_MD}px;")
         art_layout = QVBoxLayout(art_area)
         art_layout.setContentsMargins(0, 0, 0, 0)
-        
         self.svg = QSvgWidget()
         path = resolve_reference_image_path(pose.reference_image)
         if path:
             self.svg.load(path)
             self.svg.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
             self.svg.renderer().setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
-            self.svg.setFixedHeight(POSE_ART_HEIGHT - SPACE_SM * 2)
             art_layout.addWidget(self.svg, alignment=Qt.AlignmentFlag.AlignCenter)
-        else:
-            art_layout.addStretch()
-            
-        self.body.addWidget(art_area)
-        
-        # Body area
-        body_area = QWidget()
-        body_layout = QVBoxLayout(body_area)
-        body_layout.setContentsMargins(14, 14, 14, 14)
-        body_layout.setSpacing(4)
-        
-        base_name = pose.display_name.split(" (")[0]
-        title = QLabel(base_name)
+        layout.addWidget(art_area)
+
+        title = StrongBodyLabel(pose.display_name.split(" (")[0])
         title.setWordWrap(True)
-        title.setStyleSheet(f"color: {INK}; border: none;")
-        title.setFont(display_font(SIZE_BODY))
-        fm = title.fontMetrics()
-        title.setFixedHeight(fm.lineSpacing() * 2)
-        title.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        
-        meta = QLabel(format_pose_meta(pose))
+        layout.addWidget(title)
+        meta = CaptionLabel(format_pose_meta(pose))
         meta.setWordWrap(True)
-        meta.setStyleSheet(f"color: {INK_FAINT}; border: none;")
-        meta.setFont(eyebrow_font(SIZE_TINY))
-        
-        body_layout.addWidget(title)
-        body_layout.addWidget(meta)
-        body_layout.addStretch()
-        
-        self.body.addWidget(body_area)
-        
-        self.clicked.connect(self.chosen.emit)
+        layout.addWidget(meta)
+        layout.addStretch()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.chosen.emit()
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.chosen.emit()
+            return
+        super().keyPressEvent(event)
+
 
 class YogaModeWindow(QWidget):
     # Emitted when the user leaves yoga mode entirely. The AlignApp shell
@@ -313,7 +300,7 @@ class YogaModeWindow(QWidget):
     def initUI(self):
         self.resize(1000, 760)
         self.setMinimumSize(760, 600)
-        self.setStyleSheet(f"background-color: {BG};")
+        self.setStyleSheet(f"* {{ background-color: {BG}; }} QLabel {{ background: transparent; }}")
         
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
@@ -351,24 +338,27 @@ class YogaModeWindow(QWidget):
         summary = summarize_streak(local_practice_dates(records),
                                    now.astimezone().date())
 
-        header = QHBoxLayout()
-        header.setContentsMargins(0, 0, 0, 0)
-        header.setSpacing(SPACE_MD)
-        spark = QLabel()
-        spark.setPixmap(icon_pixmap("spark", AMBER, ICON_SM))
-        spark.setStyleSheet("border: none;")
-        header.addWidget(spark, 0, Qt.AlignmentFlag.AlignVCenter)
-        header.addWidget(SectionHeader("Your practice", eyebrow="align"), 1)
-        layout.addLayout(header)
+        heading = QVBoxLayout()
+        heading.setSpacing(SPACE_XS)
+        heading.addWidget(CaptionLabel("Align"))
+        heading.addWidget(TitleLabel("Your practice"))
+        layout.addLayout(heading)
 
-        # Three compact tiles rather than one full-width banner: the streak
-        # is a number, and a number belongs in a StatTile.
+        def stat_card(value: str, caption: str) -> CardWidget:
+            card = CardWidget()
+            card.setFixedSize(140, 104)
+            card_layout = QVBoxLayout(card)
+            card_layout.setContentsMargins(SPACE_LG, SPACE_MD, SPACE_LG, SPACE_MD)
+            card_layout.setSpacing(SPACE_XS)
+            card_layout.addWidget(TitleLabel(value))
+            card_layout.addWidget(CaptionLabel(caption))
+            return card
+
         tiles = QHBoxLayout()
         tiles.setSpacing(SPACE_MD)
-        tiles.addWidget(StatTile(str(summary.current_streak), "day streak",
-                                 tone="accent" if summary.current_streak else "idle"))
-        tiles.addWidget(StatTile(f"{summary.days_this_week}/7", "last 7 days"))
-        tiles.addWidget(StatTile(str(summary.longest_streak), "best streak"))
+        tiles.addWidget(stat_card(str(summary.current_streak), "day streak"))
+        tiles.addWidget(stat_card(f"{summary.days_this_week}/7", "last 7 days"))
+        tiles.addWidget(stat_card(str(summary.longest_streak), "best streak"))
         tiles.addStretch()
         layout.addLayout(tiles)
 
@@ -447,8 +437,7 @@ class YogaModeWindow(QWidget):
         top_layout = QHBoxLayout(top_bar)
         top_layout.setContentsMargins(16, 12, 16, 12)
         
-        self.back_btn = QPushButton("← Back to poses")
-        self.back_btn.setStyleSheet(button_style(radius=RADIUS_LG))
+        self.back_btn = PushButton("← Back to poses")
         self.back_btn.clicked.connect(self.stop_pose)
         
         self.skip_btn = GhostButton("Skip this pose")
@@ -468,23 +457,13 @@ class YogaModeWindow(QWidget):
         font_eyebrow = eyebrow_font(SIZE_META)
         self.pose_eyebrow.setFont(font_eyebrow)
 
-        self.measurements_btn = QPushButton("Show measurements")
-        self.measurements_btn.setStyleSheet(button_style(
-            radius=RADIUS_LG,
-            padding=f"{SPACE_XS}px {SPACE_SM}px",
-            font_size=SIZE_EYEBROW
-        ))
+        self.measurements_btn = PushButton("Show measurements")
         self.show_measurements = self.prefs.show_measurements
         if self.show_measurements:
             self.measurements_btn.setText("Hide measurements")
         self.measurements_btn.clicked.connect(self.toggle_measurements)
         
-        self.voice_btn = QPushButton("Voice on" if self.voice_enabled else "Voice off")
-        self.voice_btn.setStyleSheet(button_style(
-            radius=RADIUS_LG,
-            padding=f"{SPACE_XS}px {SPACE_SM}px",
-            font_size=SIZE_EYEBROW
-        ))
+        self.voice_btn = PushButton("Voice on" if self.voice_enabled else "Voice off")
         if not self.voice.available:
             self.voice_btn.setText("Voice unavailable")
             self.voice_btn.setEnabled(False)

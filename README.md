@@ -4,11 +4,11 @@
 
 **Two small desktop apps that watch how you sit and how you stretch — entirely on your own machine.**
 
-[![Download](https://img.shields.io/badge/download-v1.0.0-C9A227?style=for-the-badge)](https://github.com/DivyankLosse/posture-guardian/releases/latest)
+[![Source](https://img.shields.io/badge/run%20from%20source-python-C9A227?style=for-the-badge)](#build-from-source)
 &nbsp;
 [![Tests](https://img.shields.io/badge/tests-315%20passing-7CA179?style=for-the-badge)](#tests)
 &nbsp;
-[![Platform](https://img.shields.io/badge/windows-10%20%7C%2011-3A352F?style=for-the-badge)](#install)
+[![Platform](https://img.shields.io/badge/built%20for-windows-3A352F?style=for-the-badge)](#install)
 
 No account. No cloud. No video ever leaves your computer.
 
@@ -22,7 +22,7 @@ No account. No cloud. No video ever leaves your computer.
 |---|---|---|
 | | Sits with you while you work | Guides you through a practice |
 | **What it does** | Watches your posture from the webcam and speaks up after a *sustained* slip — never on a twitch | 50 yoga poses with live skeleton overlay, plain-language corrections, and a timer that counts only correct form |
-| **When it interrupts** | After 30 seconds of a real deviation | Only to coach you into the shape |
+| **When it interrupts** | After 30 seconds of a real deviation (a desktop notification) | Only to coach you into the shape |
 | **Keeps** | Session stats, widget position | Practice log, streak, programme progress |
 
 They install, update and uninstall independently.
@@ -35,41 +35,37 @@ They install, update and uninstall independently.
 <img src="docs/screenshots/poise.png" alt="Poise landing window" width="420">
 </div>
 
-A floating widget watches you from the corner of the screen. It learns how you normally sit, then says something only when a deviation *lasts* — a head tilt you hold, a slouch you settle into. Minimise it to the system tray and forget it's there.
+A floating widget watches you from the corner of the screen. It learns how you normally sit, then sends a desktop notification only when a deviation *lasts* for 30 seconds — a head tilt you hold, a slouch you settle into.
 
 ---
 
 ## Align
 
 <div align="center">
-<img src="docs/screenshots/align-poses.png" alt="Align pose browser" width="880">
+<img src="docs/screenshots/redesign-poses.png" alt="Align pose browser with search, category pills and pose cards" width="880">
 </div>
 
 **Fifty poses**, each with an original illustration drawn for this project. Filter by category, search by name, and the grid reflows to fit your window.
 
 <div align="center">
-<img src="docs/screenshots/align-home.png" alt="Align home with streak and today's practice" width="880">
+<img src="docs/screenshots/redesign-today.png" alt="Align Today page: streak tiles and the day's programme card" width="880">
 </div>
 
-Pick a goal — build strength, get flexible, move every day, wind down — and Align suggests a programme. Each day is a short sequence played back to back, with the next pose announced aloud so you can move without looking at the screen.
+Pick a goal — build strength, get flexible, move every day, wind down — and Align suggests a programme. Each day is a short sequence played back to back. Align can read the next pose aloud through the system speech engine; that path is not yet tested on Windows.
 
 **Streaks that don't punish you.** Miss a day and your streak survives; miss two and it starts again. People skip practice because they're ill or injured, and an app that scolds them for it gets deleted.
 
 <div align="center">
-<img src="docs/screenshots/align-log.png" alt="Align practice log" width="880">
+<img src="docs/screenshots/redesign-practice-log.png" alt="Align practice log in its empty state" width="880">
 </div>
 
 ---
 
 ## Install
 
-1. Download from the [**latest release**](https://github.com/DivyankLosse/posture-guardian/releases/latest) — `Poise-Setup-1.0.0.exe`, `Align-Setup-1.0.0.exe`, or both.
-2. Run the installer. **No administrator rights needed.**
+There is no installer published yet. The v1.0.0 release page has no files attached, so the download link that used to be here led nowhere. Run from source instead — see [Build from source](#build-from-source).
 
-> [!IMPORTANT]
-> **Windows SmartScreen will warn you.** The installers are not code-signed — a signing certificate costs money this project doesn't have. You'll see *"Windows protected your PC"*. Click **More info → Run anyway**. If you'd rather not, [build from source](#build-from-source) instead; it's the same code.
-
-Each app is around 320 MB installed, mostly the MediaPipe pose model and its dependencies.
+Installers are planned, not built. When they exist, they will be unsigned, so Windows SmartScreen will warn you ("Windows protected your PC"); click **More info → Run anyway**.
 
 ### Uninstalling
 
@@ -102,7 +98,9 @@ python -m poise.main
 python -m align.main
 ```
 
-Build the installers (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)):
+Verified on macOS with Python 3.12 (headless, offscreen Qt). The camera, pose tracking, notifications, speech and tray have not been run on Windows by this audit.
+
+Build the installers (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)). The installer build has not been run end to end yet:
 
 ```bash
 pip install pyinstaller
@@ -117,6 +115,10 @@ pytest common/tests client/tests yoga/tests tests
 
 ---
 
+## Licence
+
+The apps are built with [PyQt-Fluent-Widgets](https://github.com/zhiyiyo/PyQt-Fluent-Widgets), which is licensed under GPL-3.0. Distributing these apps means the combined work must be GPL-3.0 compatible. The repository does not yet include a `LICENSE` file; the maintainer has not chosen one.
+
 ## Honest limitations
 
 This section is here on purpose. The app measures joint angles from a webcam, and it is worth being clear about what that does and does not give you.
@@ -130,5 +132,5 @@ This section is here on purpose. The app measures joint angles from a webcam, an
 ---
 
 <div align="center">
-<sub>Built with PySide6 and MediaPipe. Illustrations drawn for this project.</sub>
+<sub>Built with PySide6, PyQt-Fluent-Widgets and MediaPipe. Illustrations drawn for this project.</sub>
 </div>

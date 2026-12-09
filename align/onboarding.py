@@ -1,82 +1,63 @@
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, 
-                               QLabel, QFrame, QGridLayout)
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QGridLayout
+from qfluentwidgets import BodyLabel, CaptionLabel, CardWidget, PushButton, SubtitleLabel, TitleLabel
 
 from common.preferences import GOALS
-from common.theme import (
-    INK, INK_SOFT, PANEL, PANEL_LIFT, BORDER, AMBER,
-    SIZE_TITLE, SIZE_H3, SIZE_SMALL, SPACE_MD,
-    RADIUS_CARD, eyebrow_font, display_font, body_font
-)
-from common.components import Card
+from common.theme import SPACE_LG, SPACE_MD, SPACE_SM, SPACE_XL, SPACE_XS
 
-class GoalCard(Card):
+
+class GoalCard(CardWidget):
     chosen = Signal(str)
-    
+
     def __init__(self, goal):
-        super().__init__(interactive=True)
+        super().__init__()
         self.goal = goal
         self.setMinimumHeight(150)
-        
-        title_label = QLabel(goal.title)
-        title_label.setFont(display_font(SIZE_H3))
-        title_label.setStyleSheet(f"color: {INK}; border: none; background: transparent;")
-        self.body.addWidget(title_label)
-        
-        blurb_label = QLabel(goal.blurb)
-        blurb_label.setWordWrap(True)
-        blurb_label.setFont(body_font(SIZE_SMALL))
-        blurb_label.setStyleSheet(f"color: {INK_SOFT}; border: none; background: transparent;")
-        blurb_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        self.body.addWidget(blurb_label, stretch=1)
-        
-        self.clicked.connect(lambda: self.chosen.emit(self.goal.key))
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(SPACE_LG, SPACE_LG, SPACE_LG, SPACE_LG)
+        layout.setSpacing(SPACE_SM)
+        layout.addWidget(SubtitleLabel(goal.title))
+        blurb = BodyLabel(goal.blurb)
+        blurb.setWordWrap(True)
+        layout.addWidget(blurb, stretch=1)
+        choose = PushButton("Choose")
+        choose.clicked.connect(lambda: self.chosen.emit(self.goal.key))
+        layout.addWidget(choose, alignment=Qt.AlignmentFlag.AlignLeft)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.chosen.emit(self.goal.key)
+        super().mouseReleaseEvent(event)
 
 
 class GoalChooser(QWidget):
     goal_chosen = Signal(str)
-    
+
     def __init__(self):
         super().__init__()
-        
+        self.setWindowTitle("Choose a goal")
+
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(56, 48, 56, 40)
-        layout.setSpacing(0)
-        
-        # Eyebrow
-        eyebrow = QLabel("FIRST, ONE QUESTION")
-        eyebrow.setFont(eyebrow_font())
-        eyebrow.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-        layout.addWidget(eyebrow)
-        
-        # Heading
-        heading = QLabel("What are you here for?")
-        heading.setFont(display_font(SIZE_TITLE))
-        heading.setStyleSheet(f"color: {INK}; border: none;")
-        layout.addWidget(heading)
-        
-        # Subtitle
-        sub = QLabel("This shapes what the app suggests. You can change it whenever you like.")
-        sub.setFont(body_font())
+        layout.setContentsMargins(SPACE_XL, SPACE_XL, SPACE_XL, SPACE_XL)
+        layout.setSpacing(SPACE_XS)
+
+        layout.addWidget(CaptionLabel("First, one question"))
+        layout.addWidget(TitleLabel("What are you here for?"))
+        sub = BodyLabel("This shapes what the app suggests. You can change it whenever you like.")
         sub.setWordWrap(True)
-        sub.setMaximumWidth(460)
-        sub.setStyleSheet(f"color: {INK_SOFT}; border: none;")
         layout.addWidget(sub)
-        
-        # Grid of goal cards
-        grid_layout = QGridLayout()
-        grid_layout.setSpacing(SPACE_MD)
-        
-        # Dynamically place goals in a grid (2 columns max)
-        cols = 2
-        for i, goal in enumerate(GOALS):
-            row = i // cols
-            col = i % cols
+        layout.addSpacing(SPACE_MD)
+
+        grid = QGridLayout()
+        grid.setSpacing(SPACE_MD)
+        columns = 2
+        for index, goal in enumerate(GOALS):
             card = GoalCard(goal)
             card.chosen.connect(self.goal_chosen.emit)
-            grid_layout.addWidget(card, row, col)
-            grid_layout.setRowStretch(row, 1)
-            grid_layout.setColumnStretch(col, 1)
-            
-        layout.addLayout(grid_layout)
+            grid.addWidget(card, index // columns, index % columns)
+            grid.setRowStretch(index // columns, 1)
+            grid.setColumnStretch(index % columns, 1)
+        layout.addLayout(grid)
         layout.addStretch(1)

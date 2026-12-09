@@ -12,16 +12,13 @@ from typing import Optional
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea,
+    QButtonGroup, QFrame, QGridLayout, QHBoxLayout,
     QVBoxLayout, QWidget,
 )
+from qfluentwidgets import CaptionLabel, PillPushButton, SearchLineEdit, SmoothScrollArea, TitleLabel
 
-from common.components import Chip, EmptyState, SectionHeader
-from common.icons import icon
-from common.theme import (
-    BORDER, INK, INK_MUTED, POSE_CARD_MIN_WIDTH, RADIUS_MD, SIZE_BODY,
-    SPACE_LG, SPACE_MD, SPACE_SM, SPACE_XL, body_font,
-)
+from common.components import EmptyState
+from common.theme import POSE_CARD_MIN_WIDTH, SPACE_LG, SPACE_MD, SPACE_SM, SPACE_XL
 from yoga.ui.yoga_mode_window import (
     PoseCard, available_categories, filter_poses,
 )
@@ -43,24 +40,15 @@ class PoseBrowser(QWidget):
         root.setContentsMargins(SPACE_XL, SPACE_XL, SPACE_XL, SPACE_XL)
         root.setSpacing(SPACE_LG)
 
-        root.addWidget(SectionHeader(
-            "Poses", eyebrow=f"{len(pose_library)} in the library"))
+        heading = QVBoxLayout()
+        heading.setSpacing(SPACE_SM)
+        heading.addWidget(CaptionLabel(f"{len(pose_library)} in the library"))
+        heading.addWidget(TitleLabel("Poses"))
+        root.addLayout(heading)
 
-        self.search_input = QLineEdit()
+        self.search_input = SearchLineEdit()
         self.search_input.setPlaceholderText("Search poses")
-        self.search_input.setFont(body_font(SIZE_BODY))
-        self.search_input.addAction(
-            icon("search", INK_MUTED), QLineEdit.ActionPosition.LeadingPosition)
-        self.search_input.setStyleSheet(f"""
-            QLineEdit {{
-                background-color: transparent;
-                border: 1px solid {BORDER};
-                border-radius: {RADIUS_MD}px;
-                padding: {SPACE_SM}px {SPACE_MD}px;
-                color: {INK};
-            }}
-            QLineEdit:focus {{ border-color: {INK_MUTED}; }}
-        """)
+        self.search_input.setClearButtonEnabled(True)
         self.search_input.textChanged.connect(self.rebuild)
         root.addWidget(self.search_input)
 
@@ -70,7 +58,8 @@ class PoseBrowser(QWidget):
         self.chip_group = QButtonGroup(self)
         self.chip_group.setExclusive(True)
         for category in available_categories(list(pose_library.values())):
-            chip = Chip(category.title())
+            chip = PillPushButton(category.title())
+            chip.setCheckable(True)
             chip.setProperty("category_value", category)
             if category == "all":
                 chip.setChecked(True)
@@ -80,7 +69,7 @@ class PoseBrowser(QWidget):
         chips_row.addStretch()
         root.addLayout(chips_row)
 
-        self.scroll = QScrollArea()
+        self.scroll = SmoothScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setStyleSheet(
