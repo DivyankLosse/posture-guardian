@@ -10,7 +10,7 @@ except ImportError:
 
 # Unguarded on purpose: a broken import inside the app must fail collection,
 # not masquerade as "PySide6 is not available".
-from align.main import HOME, LOG, POSES, AlignApp
+from align.main import HOME, LOG, NAV_KEYS, POSES, AlignApp
 from common.theme import CARD_HEIGHT_POSE, POSE_CARD_MIN_WIDTH
 from yoga.ui.pose_browser import PoseBrowser
 
@@ -41,7 +41,7 @@ def shell(app, monkeypatch, tmp_path):
 
 
 def test_shell_has_three_destinations(shell):
-    assert [b.text().strip() for b in shell.nav_buttons] == [
+    assert [shell.nav.widget(key).text() for key in NAV_KEYS] == [
         "Home", "Poses", "Practice log"]
 
 

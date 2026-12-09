@@ -1,11 +1,14 @@
-# Computer Vision / ML
+# Desktop UI (both apps)
+PySide6>=6.12.1
+PySide6-Fluent-Widgets>=1.11.3   # GPL-3.0; see README "Licence"
+plyer>=2.1                       # Poise desktop notifications
+
+# Computer vision
 mediapipe>=0.10.0
 opencv-python>=4.9.0
-onnxruntime>=1.17.0
 
 # Configuration
 PyYAML>=6.0.1
-pydantic>=2.6.0  # Optional but good for config validation
 
 # Testing
 pytest>=8.0.0

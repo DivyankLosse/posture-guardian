@@ -24,35 +24,16 @@ POSITION_FILE = poise_data_path("widget_position.json")
 
 from typing import Optional
 
-SARCASTIC_MESSAGES = {
-    "lateral_head_tilt": [
-        "Your head's doing its own thing over there.",
-        "Tilting like you're trying to read a sideways book. Straighten up.",
-        "Is your neck broken, or are you just admiring your shoulder?"
-    ],
-    "shoulder_tilt": [
-        "One shoulder's winning the race. Even them out.",
-        "You're leaning like a ship taking on water.",
-        "Shrugging one shoulder won't make the bug go away."
-    ],
-    "trunk_lean": [
-        "Your spine filed a complaint.",
-        "Leaning tower of you. Impressive, but not great.",
-        "Sitting straight is optional, but back pain isn't."
-    ],
-    "forward_head": [
-        "Your neck is not a periscope. Pull it back.",
-        "Turtle mode activated. Retract.",
-        "The screen won't run away. Bring your head back."
-    ],
-    "slouch": [
-        "Still slouching? Bold strategy.",
-        "That's not a chair, that's a crime scene.",
-        "Sit up. Your future chiropractor thanks you in advance.",
-        "You look like a melted candle. Re-solidify."
-    ],
+# One plain sentence per deviation. Poise only alerts after the deviation has
+# lasted for the full threshold, so the sentence can say so.
+ALERT_MESSAGES = {
+    "lateral_head_tilt": ["Your head has been tilted to one side for 30 seconds."],
+    "shoulder_tilt": ["One shoulder has been higher than the other for 30 seconds."],
+    "trunk_lean": ["You have been leaning for 30 seconds."],
+    "forward_head": ["Your head has been forward of your shoulders for 30 seconds."],
+    "slouch": ["You have been slouching for 30 seconds."],
 }
-DEFAULT_SARCASTIC = ["Your posture called. It's not happy."]
+DEFAULT_ALERT = ["You have held the same posture for 30 seconds."]
 
 ALERT_SECONDS = 30 # Must match config/config.yaml time threshold
 
@@ -275,7 +256,7 @@ class PostureWidget(QWidget):
 
     def on_alert(self, event):
         """Handle PostureAlertEvent triggered by engine."""
-        messages = SARCASTIC_MESSAGES.get(event.deviation_type, DEFAULT_SARCASTIC)
+        messages = ALERT_MESSAGES.get(event.deviation_type, DEFAULT_ALERT)
         msg = random.choice(messages)
         
         print(f"ALERT [{event.deviation_type}]: {msg}")
@@ -284,9 +265,9 @@ class PostureWidget(QWidget):
         try:
             from plyer import notification
             notification.notify(
-                title="Posture Guardian",
+                title="Poise",
                 message=msg,
-                app_name="Posture Guardian",
+                app_name="Poise",
                 timeout=5
             )
         except Exception as e:

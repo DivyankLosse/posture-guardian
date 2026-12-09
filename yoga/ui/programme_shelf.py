@@ -1,20 +1,13 @@
 from typing import Optional
-from PySide6.QtWidgets import (QWidget, QLabel, QVBoxLayout, QHBoxLayout, 
-                               QPushButton, QFrame, QSizePolicy)
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from PySide6.QtCore import Qt, Signal
+from qfluentwidgets import (CardWidget, SubtitleLabel, BodyLabel, CaptionLabel,
+                            StrongBodyLabel, PushButton, PrimaryPushButton, FluentIcon)
 
 from yoga.programmes.progress import next_day_index, days_completed, programmes_for_goal
 from yoga.programmes.models import Programme, ProgrammeProgress
 
-from common.theme import (
-    SURFACE_2, BORDER, INK, INK_SOFT, AMBER, INK_FAINT,
-    SIZE_H3, SIZE_H4, SIZE_BODY, SIZE_SMALL,
-    SPACE_XS, SPACE_SM, SPACE_MD, SPACE_LG,
-    RADIUS_MD, RADIUS_CARD, eyebrow_font,
-    display_font, body_font, card_style, CARD_HEIGHT_PROGRAMME
-)
-from common.components import Card, GhostButton, PrimaryButton
-from common.icons import set_button_icon
+from common.theme import SPACE_SM, SPACE_MD, SPACE_LG, CARD_HEIGHT_PROGRAMME
 
 def build_today_card(programme: Programme, progress: ProgrammeProgress, pose_library: dict) -> dict:
     idx = next_day_index(programme, progress)
@@ -72,159 +65,93 @@ def build_shelf_rows(programmes: dict[str, Programme], goal: Optional[str], prog
         })
     return rows
 
-class ProgrammeCard(Card):
+class ProgrammeCard(CardWidget):
     chosen = Signal(str)
-    
+
     def __init__(self, data: dict):
-        super().__init__(interactive=True)
+        super().__init__()
         self.programme_id = data["programme_id"]
-        
         self.setFixedHeight(CARD_HEIGHT_PROGRAMME)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        
-        title = QLabel(data["title"])
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(SPACE_LG, SPACE_LG, SPACE_LG, SPACE_LG)
+        layout.setSpacing(SPACE_SM)
+
+        layout.addWidget(CaptionLabel(data["progress_text"]))
+        title = SubtitleLabel(data["title"])
         title.setWordWrap(True)
-        title.setFont(display_font(SIZE_H4))
-        title.setStyleSheet(f"color: {INK}; border: none;")
-        
-        blurb = QLabel(data["blurb"])
+        layout.addWidget(title)
+        blurb = BodyLabel(data["blurb"])
         blurb.setWordWrap(True)
-        blurb.setFont(body_font(SIZE_SMALL))
-        blurb.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-        
-        meta = QLabel(data["progress_text"])
-        meta.setFont(eyebrow_font())
-        if data["is_active"]:
-            meta.setStyleSheet(f"color: {AMBER}; border: none;")
-        else:
-            meta.setStyleSheet(f"color: {INK_FAINT}; border: none;")
-            
-        self.body.addWidget(meta)
-        self.body.addWidget(title)
-        self.body.addWidget(blurb)
-        self.body.addStretch()
-        
-        self.clicked.connect(lambda: self.chosen.emit(self.programme_id))
+        layout.addWidget(blurb)
+        layout.addStretch()
+
+        choose = PushButton("Choose")
+        choose.clicked.connect(lambda: self.chosen.emit(self.programme_id))
+        layout.addWidget(choose, alignment=Qt.AlignmentFlag.AlignLeft)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.chosen.emit(self.programme_id)
+        super().mouseReleaseEvent(event)
+
 
 class ProgrammeShelf(QWidget):
     programme_chosen = Signal(str)
-    
+
     def __init__(self, rows: list[dict]):
         super().__init__()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(SPACE_LG)
-        
+
         for row in rows:
             card = ProgrammeCard(row)
             card.chosen.connect(self.programme_chosen.emit)
             layout.addWidget(card, stretch=1)
-            
+
         # fill remaining space if fewer than 3 items
         for _ in range(3 - len(rows)):
             layout.addStretch(1)
 
-class TodayCard(QFrame):
+
+class TodayCard(CardWidget):
     start_requested = Signal()
     change_requested = Signal()
-    
+
     def __init__(self, data: dict):
         super().__init__()
-        self.setStyleSheet(card_style("todayCard", background=SURFACE_2, border=BORDER, radius=RADIUS_CARD))
-        
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(SPACE_LG, SPACE_LG, SPACE_LG, SPACE_LG)
         layout.setSpacing(SPACE_MD)
-        
-        header_layout = QHBoxLayout()
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        
-        prog_title = QLabel(data["programme_title"])
-        prog_title.setFont(display_font(SIZE_H3))
-        prog_title.setStyleSheet(f"color: {INK}; border: none;")
-        
-        meta = QLabel(data["progress_text"])
-        meta.setFont(eyebrow_font())
-        meta.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-        
-        header_layout.addWidget(prog_title)
-        header_layout.addStretch()
-        header_layout.addWidget(meta)
-        
-        layout.addLayout(header_layout)
-        
-        if data["is_finished"]:
-            msg = QLabel("Programme completed.")
-            msg.setFont(body_font(SIZE_BODY))
-            msg.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-            layout.addWidget(msg)
-            
-            btn_layout = QHBoxLayout()
-            change_btn = GhostButton("Change programme")
-            change_btn.clicked.connect(self.change_requested.emit)
-            btn_layout.addStretch()
-            btn_layout.addWidget(change_btn)
-            layout.addLayout(btn_layout)
-            return
 
-        day_layout = QHBoxLayout()
-        day_layout.setContentsMargins(0, 0, 0, 0)
-        day_layout.setSpacing(SPACE_SM)
-        
-        from common.icons import icon_pixmap
-        from common.theme import ICON_SM
-        day_icon = QLabel()
-        day_icon.setPixmap(icon_pixmap("calendar", INK_SOFT, ICON_SM))
-        day_layout.addWidget(day_icon)
-        
-        day_label = QLabel(data["day_label"])
-        day_label.setFont(body_font(SIZE_BODY))
-        day_label.setStyleSheet(f"color: {INK}; border: none;")
-        day_layout.addWidget(day_label)
-        day_layout.addStretch()
-        layout.addLayout(day_layout)
-        
-        if data["is_rest"]:
-            rest_layout = QHBoxLayout()
-            rest_layout.setContentsMargins(0, 0, 0, 0)
-            rest_layout.setSpacing(SPACE_SM)
-            
-            rest_icon = QLabel()
-            rest_icon.setPixmap(icon_pixmap("rest", INK_SOFT, ICON_SM))
-            rest_layout.addWidget(rest_icon)
-            
-            msg = QLabel("Rest day today.")
-            msg.setFont(body_font(SIZE_BODY))
-            msg.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-            rest_layout.addWidget(msg)
-            rest_layout.addStretch()
-            layout.addLayout(rest_layout)
-            
-            btn_layout = QHBoxLayout()
-            change_btn = GhostButton("Change programme")
-            change_btn.clicked.connect(self.change_requested.emit)
-            
-            btn_layout.addStretch()
-            btn_layout.addWidget(change_btn)
+        header = QHBoxLayout()
+        header.addWidget(SubtitleLabel(data["programme_title"]))
+        header.addStretch()
+        header.addWidget(CaptionLabel(data["progress_text"]))
+        layout.addLayout(header)
+
+        change_btn = PushButton("Change programme")
+        change_btn.clicked.connect(self.change_requested.emit)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+
+        if data["is_finished"]:
+            layout.addWidget(BodyLabel("Programme completed."))
+            buttons.addWidget(change_btn)
+        elif data["is_rest"]:
+            layout.addWidget(StrongBodyLabel(data["day_label"]))
+            layout.addWidget(BodyLabel("Rest day today."))
+            buttons.addWidget(change_btn)
         else:
-            poses_str = " · ".join(data["pose_names"])
-            poses_label = QLabel(poses_str)
-            poses_label.setFont(body_font(SIZE_SMALL))
-            poses_label.setStyleSheet(f"color: {INK_SOFT}; border: none;")
-            poses_label.setWordWrap(True)
-            layout.addWidget(poses_label)
-            
-            btn_layout = QHBoxLayout()
-            
-            change_btn = GhostButton("Change programme")
-            change_btn.clicked.connect(self.change_requested.emit)
-            
-            start_btn = PrimaryButton("Start Day")
-            set_button_icon(start_btn, "play", INK)
+            layout.addWidget(StrongBodyLabel(data["day_label"]))
+            poses = BodyLabel(" · ".join(data["pose_names"]))
+            poses.setWordWrap(True)
+            layout.addWidget(poses)
+            start_btn = PrimaryPushButton("Start day", self, FluentIcon.PLAY)
             start_btn.clicked.connect(self.start_requested.emit)
-            
-            btn_layout.addStretch()
-            btn_layout.addWidget(change_btn)
-            btn_layout.addWidget(start_btn)
-            
-        layout.addLayout(btn_layout)
+            buttons.addWidget(change_btn)
+            buttons.addWidget(start_btn)
+
+        layout.addLayout(buttons)
