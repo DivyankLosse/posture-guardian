@@ -1,5 +1,6 @@
 import json
 import logging
+import uuid
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -17,6 +18,23 @@ class PracticeRecord:
     held_seconds: float     # time actually held in correct form
     target_seconds: float
     completed: bool
+    session_id: Optional[str] = None
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+    mode: str = "camera"
+
+    def __post_init__(self) -> None:
+        if self.mode is None:
+            self.mode = "camera"
+        if self.mode not in ("camera", "timer"):
+            raise ValueError(f"Invalid practice mode: {self.mode!r}")
+        if self.mode == "timer" and (self.held_seconds > 0 or self.completed):
+            raise ValueError("Timer sessions cannot claim correct form (held_seconds must be 0 and completed False)")
+
+
+def new_session_id() -> str:
+    """Generate a unique identifier for a guided yoga practice session."""
+    return uuid.uuid4().hex
 
 def default_log_path() -> Path:
     return align_data_path("practice_log.jsonl")
@@ -94,9 +112,10 @@ def summarize(records: list[PracticeRecord], now: datetime, days: int = 7) -> Pr
             
         if cutoff <= dt <= now:
             session_count += 1
-            total_held_seconds += record.held_seconds
-            if record.completed:
-                completed_count += 1
+            if record.mode != "timer":
+                total_held_seconds += record.held_seconds
+                if record.completed:
+                    completed_count += 1
             
             practised_dates.add(dt.date())
 
@@ -109,7 +128,7 @@ def summarize(records: list[PracticeRecord], now: datetime, days: int = 7) -> Pr
             
             p = per_pose[record.pose_id]
             p["count"] += 1
-            if record.held_seconds > p["best_held_seconds"]:
+            if record.mode != "timer" and record.held_seconds > p["best_held_seconds"]:
                 p["best_held_seconds"] = record.held_seconds
                 
     return PracticeSummary(

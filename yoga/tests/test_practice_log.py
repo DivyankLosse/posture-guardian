@@ -110,6 +110,89 @@ def test_summarize_window():
     assert summary.session_count == 2
     assert summary.total_held_seconds == 20.0
 
+
+def test_old_practice_log_loads_without_session_fields_and_new_fields_round_trip(tmp_path):
+    """Old practice logs lacking session_id/started_at/ended_at still load cleanly,
+    and new records preserve those fields."""
+    log_path = tmp_path / "practice_log.jsonl"
+    old_line = {
+        "timestamp": "2026-08-18T14:03:11+00:00",
+        "pose_id": "tree_pose",
+        "display_name": "Tree Pose",
+        "held_seconds": 25.0,
+        "target_seconds": 30.0,
+        "completed": False,
+    }
+    with log_path.open("w", encoding="utf-8") as f:
+        json.dump(old_line, f)
+        f.write("\n")
+
+    new_rec = PracticeRecord(
+        timestamp="2026-08-19T10:00:00+00:00",
+        pose_id="warrior_ii",
+        display_name="Warrior II",
+        held_seconds=30.0,
+        target_seconds=30.0,
+        completed=True,
+        session_id="sess-abc-123",
+        started_at="2026-08-19T09:59:00+00:00",
+        ended_at="2026-08-19T10:00:00+00:00",
+    )
+    append_record(new_rec, path=log_path)
+
+    records = read_records(path=log_path)
+    assert len(records) == 2
+    assert records[0].session_id is None
+    assert records[0].started_at is None
+    assert records[0].ended_at is None
+    assert records[1].session_id == "sess-abc-123"
+    assert records[1].started_at == "2026-08-19T09:59:00+00:00"
+    assert records[1].ended_at == "2026-08-19T10:00:00+00:00"
+
+
+def test_practice_record_mode_camera_and_timer(tmp_path):
+    """Item 6: mode defaults to 'camera' for old logs, supports 'timer', and timer
+    sessions must never claim correct form (held_seconds > 0)."""
+    log_path = tmp_path / "practice_log.jsonl"
+    old_line = {
+        "timestamp": "2026-08-18T14:03:11+00:00",
+        "pose_id": "tree_pose",
+        "display_name": "Tree Pose",
+        "held_seconds": 25.0,
+        "target_seconds": 30.0,
+        "completed": False,
+    }
+    with log_path.open("w", encoding="utf-8") as f:
+        json.dump(old_line, f)
+        f.write("\n")
+
+    timer_rec = PracticeRecord(
+        timestamp="2026-08-19T10:00:00+00:00",
+        pose_id="tree_pose",
+        display_name="Tree Pose",
+        held_seconds=0.0,
+        target_seconds=30.0,
+        completed=False,
+        mode="timer",
+    )
+    append_record(timer_rec, path=log_path)
+
+    records = read_records(path=log_path)
+    assert len(records) == 2
+    assert records[0].mode == "camera"
+    assert records[1].mode == "timer"
+
+    with pytest.raises(ValueError, match="Timer sessions"):
+        PracticeRecord(
+            timestamp="2026-08-19T10:05:00+00:00",
+            pose_id="tree_pose",
+            display_name="Tree Pose",
+            held_seconds=10.0,
+            target_seconds=30.0,
+            completed=False,
+            mode="timer",
+        )
+
 def test_summarize_days_practised():
     now = datetime(2026, 8, 20, tzinfo=timezone.utc)
     ts1 = "2026-08-15T10:00:00+00:00"

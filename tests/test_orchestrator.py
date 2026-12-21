@@ -147,9 +147,9 @@ def test_running_produces_scores_and_events(engine_setup, perfect_pts):
     assert "scores" in res
     assert len(events_received) == 0
     
-    # Induce a deviation: forward head
+    # Induce a deviation: shoulder_tilt (verified check)
     bad_pts = dict(perfect_pts)
-    bad_pts["mid_ear"] = (0.7, 0.2)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
     extractor.pts_to_return = bad_pts
     
     # Start of deviation
@@ -159,7 +159,7 @@ def test_running_produces_scores_and_events(engine_setup, perfect_pts):
     
     assert "events" in res2
     assert len(events_received) > 0
-    assert events_received[0].deviation_type == "forward_head"
+    assert events_received[0].deviation_type == "shoulder_tilt"
 
 def test_running_camera_none(engine_setup, perfect_pts):
     """Test 5: Camera returning None calls handle_tracking_lost safely."""
@@ -251,9 +251,170 @@ def test_stop(engine_setup):
     assert camera.release_called
     assert extractor.close_called
     assert session_path.exists()
-    
+
     # Calling stop again does not raise
     engine.stop()
+
+
+def test_engine_10_minute_tracking_loss_adds_zero_posture_time(engine_setup, perfect_pts):
+    """Through PostureGuardianEngine: 10-minute loss of tracking adds zero posture time."""
+    engine, camera, extractor, _ = engine_setup
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    # 2 seconds of good posture
+    engine.process_frame(2.0)
+    engine.process_frame(4.0)
+
+    # 10 minutes of tracking loss
+    extractor.pts_to_return = None
+    engine.process_frame(5.0)
+    engine.process_frame(605.0)
+
+    # Tracking returns
+    extractor.pts_to_return = perfect_pts
+    engine.process_frame(605.0)
+    engine.process_frame(607.0)
+
+    summary = engine._session_recorder.get_summary()
+    assert summary["tracked_seconds"] == pytest.approx(4.0)
+    assert summary["untracked_seconds"] == pytest.approx(600.0)
+    assert summary["deviations"]["shoulder_tilt"]["good_seconds"] == pytest.approx(4.0)
+    assert summary["deviations"]["shoulder_tilt"]["flagged_seconds"] == pytest.approx(0.0)
+
+
+def test_engine_pause_and_resume_keeps_baseline_and_freezes_timers(tmp_path, perfect_pts):
+    """pause() releases owned camera, freezes timers, records no posture time; resume() keeps baseline."""
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text('''
+calibration_window_seconds: 1.0
+calibration_min_samples: 2
+alert_duration_seconds: 5.0
+grace_period_seconds: 2.0
+''')
+    session_path = tmp_path / "session.json"
+    camera = MockCamera()
+    extractor = MockExtractor()
+
+    engine = PostureGuardianEngine(
+        config_path=str(config_path),
+        model_path="dummy.task",
+        session_output_path=str(session_path),
+        camera_capture=camera,
+        pose_extractor=extractor,
+    )
+    # Simulate engine-owned camera for pause/resume release verification
+    engine._owns_camera = True
+
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+    baseline_before = dict(engine._baseline)
+
+    # Start a deviation at t=2.0
+    bad_pts = dict(perfect_pts)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(2.0)
+    engine.process_frame(4.0)  # 2s of deviation
+
+    # Pause for 60s
+    engine.pause(4.0)
+    assert engine.get_state() == EngineState.PAUSED
+    assert not camera.is_open
+    assert camera.release_called
+
+    # Calling process_frame while paused records nothing
+    res_paused = engine.process_frame(30.0)
+    assert res_paused["state"] == EngineState.PAUSED
+
+    # Resume at t=64.0
+    engine.resume(64.0)
+    assert engine.get_state() == EngineState.RUNNING
+    assert camera.is_open
+    assert engine._baseline == baseline_before
+
+    # At t=65.0..67.5, only 2.5s after resume -> no alert yet (timer restarted on pause)
+    res_after = engine.process_frame(65.0)
+    assert res_after["events"] == []
+    assert engine.process_frame(67.5)["events"] == []
+
+    # At t=70.1, 5.1s after resume -> alert fires
+    res_alert = engine.process_frame(70.1)
+    assert len(res_alert["events"]) == 1
+
+    summary = engine._session_recorder.get_summary()
+    assert summary["untracked_seconds"] == pytest.approx(60.0)
+    assert summary["deviations"]["shoulder_tilt"]["flagged_seconds"] == pytest.approx(8.1)
+
+
+def test_engine_failed_calibration_then_retry(engine_setup, perfect_pts):
+    """Failed calibration returns a clear reason and retry_calibration() succeeds without rebuilding."""
+    engine, camera, extractor, _ = engine_setup
+    extractor.pts_to_return = None
+
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    res_fail = engine.process_frame(1.1)
+
+    assert res_fail["state"] == EngineState.IDLE
+    assert res_fail["calibration_failed"] is True
+    assert res_fail["reason"] == "no_person"
+
+    # Retry without rebuilding engine
+    extractor.pts_to_return = perfect_pts
+    engine.retry_calibration()
+    assert engine.get_state() == EngineState.CALIBRATING
+
+    engine.process_frame(2.0)
+    res_ok = engine.process_frame(3.2)
+    assert res_ok["state"] == EngineState.RUNNING
+    assert res_ok["calibration_complete"] is True
+
+
+def test_snapshot_always_has_all_checks_json_roundtrip_and_hips_not_visible(engine_setup, perfect_pts, caplog):
+    """Snapshot includes all 5 checks, round-trips through JSON, marks forward_head unverified,
+    reports hips_not_visible for trunk_lean, and logs Skipping trunk_lean only on state change."""
+    from src.orchestrator.snapshot import PostureSnapshot, ALL_CHECKS
+    import logging
+
+    engine, camera, extractor, _ = engine_setup
+    snapshots = []
+    engine.register_snapshot_callback(snapshots.append)
+
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    # Frame with hips removed
+    no_hips_pts = dict(perfect_pts)
+    del no_hips_pts["mid_hip"]
+    del no_hips_pts["left_hip"]
+    del no_hips_pts["right_hip"]
+    extractor.pts_to_return = no_hips_pts
+
+    with caplog.at_level(logging.WARNING):
+        engine.process_frame(2.0)
+        engine.process_frame(2.1)
+        engine.process_frame(2.2)
+
+    trunk_warnings = [r for r in caplog.records if "Skipping trunk_lean" in r.message]
+    assert len(trunk_warnings) == 1
+
+    snap = snapshots[-1]
+    assert set(snap.checks.keys()) == set(ALL_CHECKS)
+    assert snap.checks["trunk_lean"].status == "unavailable"
+    assert snap.checks["trunk_lean"].unavailable_reason == "hips_not_visible"
+    assert snap.checks["forward_head"].label_verified is False
+    assert snap.checks["shoulder_tilt"].label_verified is True
+
+    # JSON round-trip
+    restored = PostureSnapshot.from_json(snap.to_json())
+    assert restored.to_dict() == snap.to_dict()
 
 def test_process_frame_after_stopped(engine_setup):
     """Test 10: process_frame() raises if called after STOPPED."""
@@ -262,6 +423,242 @@ def test_process_frame_after_stopped(engine_setup):
     
     with pytest.raises(RuntimeError, match="Engine has been shut down"):
         engine.process_frame(0.0)
+
+
+def test_recalibrate_failed_calibration_and_10_min_wait_is_untracked(engine_setup, perfect_pts):
+    """Item 1: Time spent calibrating, idle after failed calibration, and retrying is untracked."""
+    engine, camera, extractor, _ = engine_setup
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    # 10 s of real flagged tracking (shoulder_tilt)
+    bad_pts = dict(perfect_pts)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(2.0)
+    engine.process_frame(12.0)
+
+    # Recalibrate and fail calibration
+    engine.recalibrate()
+    extractor.pts_to_return = None
+    engine.process_frame(13.0)
+    res_fail = engine.process_frame(14.5)
+    assert res_fail["state"] == EngineState.IDLE
+    assert res_fail["calibration_failed"] is True
+
+    # Wait 10 minutes, then retry and succeed
+    extractor.pts_to_return = perfect_pts
+    engine.retry_calibration()
+    engine.process_frame(614.5)
+    res_ok = engine.process_frame(616.0)
+    assert res_ok["state"] == EngineState.RUNNING
+
+    # Run 1 s of real tracking
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(616.5)
+    engine.process_frame(617.5)
+
+    summary = engine._session_recorder.get_summary()
+    assert summary["deviations"]["shoulder_tilt"]["flagged_seconds"] == pytest.approx(11.0)
+    assert summary["tracked_seconds"] == pytest.approx(11.0)
+    assert summary["untracked_seconds"] >= 604.0
+
+
+def test_failed_calibration_releases_owned_camera_and_idle_process_frame_returns_state(engine_setup, perfect_pts):
+    """Item 2: Failed calibration releases owned camera; IDLE process_frame returns clear state;
+    retry_calibration reopens camera."""
+    engine, camera, extractor, _ = engine_setup
+    engine._owns_camera = True
+    extractor.pts_to_return = None
+
+    engine.start_calibration()
+    assert camera.is_open
+    engine.process_frame(0.0)
+    res_fail = engine.process_frame(1.1)
+
+    assert res_fail["state"] == EngineState.IDLE
+    assert res_fail["calibration_failed"] is True
+    assert not camera.is_open
+    assert camera.release_called
+
+    # Subsequent process_frame while IDLE after failure does not raise RuntimeError
+    res_idle = engine.process_frame(2.0)
+    assert res_idle["state"] == EngineState.IDLE
+    assert res_idle["calibration_failed"] is True
+    assert res_idle["reason"] == "no_person"
+
+    # retry_calibration reopens camera and succeeds
+    extractor.pts_to_return = perfect_pts
+    engine.retry_calibration()
+    assert camera.is_open
+    engine.process_frame(3.0)
+    res_ok = engine.process_frame(4.2)
+    assert res_ok["state"] == EngineState.RUNNING
+
+
+def test_recalibrate_while_paused_reopens_camera_and_closes_pause_gap(engine_setup, perfect_pts):
+    """Item 3: recalibrate() while PAUSED reopens owned camera, clears pause state, and closes gap."""
+    engine, camera, extractor, _ = engine_setup
+    engine._owns_camera = True
+    extractor.pts_to_return = perfect_pts
+
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+    engine.process_frame(2.0)
+    engine.process_frame(4.0)
+
+    engine.pause(4.0)
+    assert engine.get_state() == EngineState.PAUSED
+    assert not camera.is_open
+
+    engine.recalibrate()
+    assert engine.get_state() == EngineState.CALIBRATING
+    assert camera.is_open
+    assert engine._pre_pause_state is None
+    assert engine._paused_at is None
+
+    engine.process_frame(14.0)
+    res = engine.process_frame(15.2)
+    assert res["state"] == EngineState.RUNNING
+
+    engine.process_frame(16.0)
+    engine.process_frame(18.0)
+
+    summary = engine._session_recorder.get_summary()
+    assert summary["tracked_seconds"] == pytest.approx(4.0)
+    assert summary["untracked_seconds"] == pytest.approx(12.0)
+
+
+def test_paused_resumed_and_stopped_snapshots(engine_setup, perfect_pts):
+    """Items 5 & 6: paused/resumed snapshots use tracking='not_tracking', and stop() emits final snapshot."""
+    engine, camera, extractor, _ = engine_setup
+    snapshots = []
+    engine.register_snapshot_callback(snapshots.append)
+    extractor.pts_to_return = perfect_pts
+
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    engine.pause(2.0)
+    assert snapshots[-1].engine_state == "paused"
+    assert snapshots[-1].tracking == "not_tracking"
+
+    res_paused = engine.process_frame(3.0)
+    assert res_paused["snapshot"].tracking == "not_tracking"
+
+    engine.resume(5.0)
+    assert snapshots[-1].engine_state == "running"
+    assert snapshots[-1].tracking == "not_tracking"
+
+    engine.stop(6.0)
+    assert snapshots[-1].engine_state == "stopped"
+    assert snapshots[-1].tracking == "not_tracking"
+
+
+def test_sustained_drift_restarts_after_pause_tracking_loss_and_recalibrate(engine_setup, perfect_pts):
+    """Item 1: Sustained drift timer restarts from 0 after pause/resume, tracking loss, and recalibrate."""
+    bad_pts = dict(perfect_pts)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
+
+    # Case A: pause/resume (alert_duration_seconds = 5.0 in fixture)
+    engine, camera, extractor, _ = engine_setup
+    alerts = []
+    engine.register_alert_callback(alerts.append)
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(2.0)
+    engine.process_frame(5.0)  # 3.0 s of drift
+    engine.pause(5.0)
+    engine.resume(65.0)
+
+    # 3.0 s after resume (total 6.0 s if not reset) must NOT alert
+    engine.process_frame(65.0)
+    engine.process_frame(68.0)
+    assert alerts == []
+
+    # Full 5.0 s after resume DOES alert
+    engine.process_frame(70.1)
+    assert len(alerts) == 1
+
+    # Case B: tracking loss
+    alerts.clear()
+    engine.process_frame(71.0)
+    extractor.pts_to_return = None
+    engine.process_frame(72.0)
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(80.0)
+    engine.process_frame(83.0)  # 3.0 s after recovery
+    assert alerts == []
+    engine.process_frame(85.1)  # 5.1 s after recovery
+    assert len(alerts) == 1
+
+    # Case C: recalibrate
+    alerts.clear()
+    engine.recalibrate()
+    extractor.pts_to_return = perfect_pts
+    engine.process_frame(86.0)
+    engine.process_frame(87.2)
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(88.0)
+    engine.process_frame(91.0)  # 3.0 s after recalibrate
+    assert alerts == []
+    engine.process_frame(93.1)  # 5.1 s after recalibrate
+    assert len(alerts) == 1
+
+
+def test_unverified_checks_excluded_from_alerts_stats_and_marked_unverified(engine_setup, perfect_pts):
+    """Item 2: forward_head (in UNVERIFIED_LABEL_CHECKS) sends no alerts, is excluded
+    from SessionRecorder/segments/history, and has status='unavailable',
+    unavailable_reason='unverified_method' in PostureSnapshot."""
+    engine, camera, extractor, _ = engine_setup
+    alerts = []
+    engine.register_alert_callback(alerts.append)
+
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    # Induce large forward_head shift only
+    ears_off = dict(perfect_pts)
+    ears_off["mid_ear"] = (0.7, 0.2)
+    extractor.pts_to_return = ears_off
+    engine.process_frame(2.0)
+    engine.process_frame(10.0)
+
+    assert alerts == []
+    summary = engine.get_session_summary(10.0)
+    assert "forward_head" not in summary["deviations"]
+    assert all(s["check"] != "forward_head" for s in summary["segments"])
+
+    snap = engine.get_last_snapshot()
+    fh = snap.checks["forward_head"]
+    assert fh.status == "unavailable"
+    assert fh.unavailable_reason == "unverified_method"
+    assert fh.label_verified is False
+
+
+def test_get_session_summary_returns_running_summary(engine_setup, perfect_pts):
+    """Item 3: PostureGuardianEngine.get_session_summary() returns running session summary."""
+    engine, camera, extractor, _ = engine_setup
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+    engine.process_frame(2.0)
+    engine.process_frame(5.0)
+
+    summary = engine.get_session_summary(5.0)
+    assert summary == engine._session_recorder.get_summary(5.0)
+    assert summary["tracked_seconds"] == pytest.approx(3.0)
 
 def test_calibrating_camera_unresponsive(engine_setup):
     """Test 11: 30 consecutive camera failures during CALIBRATING returns camera_unresponsive error."""
