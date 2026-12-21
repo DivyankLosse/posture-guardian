@@ -28,6 +28,14 @@ if bash scripts/check.sh > "$log" 2>&1 < /dev/null; then
   exit 0
 fi
 
+# No Python with the test tools in this folder: the checks cannot run at all,
+# so say so instead of sending Claude back to fix something it cannot
+if grep -q "No module named pytest" "$log"; then
+  rm -f "$tries" "$log"
+  echo '{"systemMessage": "Checks did not run: no Python with requirements.txt here. Create .venv (see scripts/check.sh) or set PYTHON."}'
+  exit 0
+fi
+
 # Sent back and changed nothing since, or sent back three times: let Claude
 # stop, because it's stuck or has a question, and warn the person
 last=$(tail -n 1 "$tries" 2>/dev/null)
