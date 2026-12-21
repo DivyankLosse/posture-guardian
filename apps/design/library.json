@@ -1,0 +1,814 @@
+{
+ "programmes": [
+  {
+   "id": "seven_days_of_moving",
+   "title": "Seven days of moving",
+   "blurb": "A short mixed practice each day, with rest built in.",
+   "days": [
+    {
+     "label": "Find your base",
+     "poses": [
+      "mountain_pose",
+      "tree_pose",
+      "warrior_two"
+     ]
+    },
+    {
+     "label": "Open up",
+     "poses": [
+      "standing_forward_fold",
+      "chair_pose",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Steady legs",
+     "poses": [
+      "triangle_pose",
+      "low_lunge",
+      "downward_dog"
+     ]
+    },
+    {
+     "label": "Ground down",
+     "poses": [
+      "plank_pose",
+      "cobra_pose",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Balance",
+     "poses": [
+      "tree_pose",
+      "warrior_three",
+      "seated_forward_fold"
+     ]
+    },
+    {
+     "label": "Wind down",
+     "poses": [
+      "standing_forward_fold",
+      "bridge_pose",
+      "childs_pose"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "building_strength",
+   "title": "Building strength",
+   "blurb": "Holds that ask something of you, three days on, one off.",
+   "days": [
+    {
+     "label": "Foundations",
+     "poses": [
+      "mountain_pose",
+      "plank_pose",
+      "chair_pose"
+     ]
+    },
+    {
+     "label": "Push",
+     "poses": [
+      "warrior_two",
+      "downward_dog",
+      "boat_pose"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Hold longer",
+     "poses": [
+      "plank_pose",
+      "warrior_one",
+      "bridge_pose"
+     ]
+    },
+    {
+     "label": "Core",
+     "poses": [
+      "boat_pose",
+      "chair_pose",
+      "cobra_pose"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Put it together",
+     "poses": [
+      "plank_pose",
+      "downward_dog",
+      "warrior_three"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open_and_lengthen",
+   "title": "Open and lengthen",
+   "blurb": "Folds and openers, held long enough to matter.",
+   "days": [
+    {
+     "label": "Ease in",
+     "poses": [
+      "triangle_pose",
+      "standing_forward_fold",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Hips and hamstrings",
+     "poses": [
+      "low_lunge",
+      "standing_forward_fold",
+      "seated_forward_fold"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Open the front",
+     "poses": [
+      "cobra_pose",
+      "bridge_pose",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Lengthen the back",
+     "poses": [
+      "downward_dog",
+      "standing_forward_fold",
+      "seated_forward_fold"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Full length",
+     "poses": [
+      "triangle_pose",
+      "low_lunge",
+      "childs_pose"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wind_down",
+   "title": "Wind down",
+   "blurb": "Slower, grounded shapes for the end of the day.",
+   "days": [
+    {
+     "label": "Let the day go",
+     "poses": [
+      "mountain_pose",
+      "standing_forward_fold",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Settle",
+     "poses": [
+      "standing_forward_fold",
+      "seated_forward_fold",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Soften the spine",
+     "poses": [
+      "cobra_pose",
+      "bridge_pose",
+      "childs_pose"
+     ]
+    },
+    {
+     "label": "Quiet legs",
+     "poses": [
+      "standing_forward_fold",
+      "bridge_pose",
+      "seated_forward_fold"
+     ]
+    },
+    {
+     "label": "Rest",
+     "poses": []
+    },
+    {
+     "label": "Ground",
+     "poses": [
+      "mountain_pose",
+      "childs_pose",
+      "seated_forward_fold"
+     ]
+    }
+   ]
+  }
+ ],
+ "poses": {
+  "mountain_pose": {
+   "name": "Mountain Pose (Tadasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "left_leg_straight": "Left leg",
+    "right_leg_straight": "Right leg",
+    "shoulders_level": "Shoulders"
+   }
+  },
+  "tree_pose": {
+   "name": "Tree Pose (Vrksasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "balance",
+   "checks": {
+    "standing_leg_straight": "Standing leg",
+    "raised_foot_height": "Raised foot",
+    "arms_raised": "Arms"
+   }
+  },
+  "warrior_two": {
+   "name": "Warrior II (Virabhadrasana II)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "back_leg_straight": "Back leg",
+    "arms_level": "Arms"
+   }
+  },
+  "triangle_pose": {
+   "name": "Triangle (Trikonasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "front_leg_straight": "Front leg",
+    "back_leg_straight": "Back leg",
+    "top_arm_raised": "Top arm"
+   }
+  },
+  "chair_pose": {
+   "name": "Chair Pose (Utkatasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Stand with your left side to the camera, far enough back that your whole body is in view.",
+   "category": "standing",
+   "checks": {
+    "knees_bent": "Knees",
+    "torso_forward": "Torso",
+    "arms_overhead": "Arms"
+   }
+  },
+  "warrior_one": {
+   "name": "Warrior I (Virabhadrasana I)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Stand with your left side to the camera and your right foot forward, far enough back that your whole body is in view.",
+   "category": "standing",
+   "checks": {
+    "back_leg_straight": "Back leg",
+    "torso_upright": "Torso",
+    "arms_overhead": "Arms"
+   }
+  },
+  "downward_dog": {
+   "name": "Downward Dog (Adho Mukha Svanasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side on to the camera, far enough back that your hands and feet are both in view.",
+   "category": "strength",
+   "checks": {
+    "arms_and_back_in_line": "Arms and back",
+    "legs_straight": "Legs",
+    "hips_lifted": "Hips"
+   }
+  },
+  "plank_pose": {
+   "name": "Plank (Phalakasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side on to the camera, far enough back that your head and feet are both in view.",
+   "category": "strength",
+   "checks": {
+    "body_straight": "Body line",
+    "legs_straight": "Legs",
+    "arms_vertical": "Arms"
+   }
+  },
+  "cobra_pose": {
+   "name": "Cobra (Bhujangasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie face down with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "backbend",
+   "checks": {
+    "chest_lifted": "Chest",
+    "elbows_bent": "Elbows",
+    "legs_straight": "Legs"
+   }
+  },
+  "childs_pose": {
+   "name": "Child's Pose (Balasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Kneel with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "floor",
+   "checks": {
+    "knees_folded": "Knees",
+    "torso_lowered": "Torso",
+    "arms_extended": "Arms"
+   }
+  },
+  "bridge_pose": {
+   "name": "Bridge (Setu Bandhasana)",
+   "hold": 25,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "backbend",
+   "checks": {
+    "hips_lifted": "Hips",
+    "knees_bent": "Knees",
+    "shins_upright": "Shins"
+   }
+  },
+  "standing_forward_fold": {
+   "name": "Standing Forward Fold (Uttanasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Stand with your left side to the camera, far enough back that your whole body is in view.",
+   "category": "standing",
+   "checks": {
+    "legs_straight": "Legs",
+    "torso_folded": "Fold",
+    "torso_hangs_down": "Torso"
+   }
+  },
+  "seated_forward_fold": {
+   "name": "Seated Forward Fold (Paschimottanasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Sit with your left side to the camera and your legs stretched out in front of you. Place the camera low, at about floor height.",
+   "category": "seated",
+   "checks": {
+    "legs_straight": "Legs",
+    "torso_folded": "Fold",
+    "arms_reaching": "Arms"
+   }
+  },
+  "low_lunge": {
+   "name": "Low Lunge (Anjaneyasana)",
+   "hold": 25,
+   "view": "side",
+   "hint": "Kneel with your left side to the camera and your left foot forward, far enough back that your whole body is in view.",
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "torso_upright": "Torso",
+    "arms_overhead": "Arms"
+   }
+  },
+  "warrior_three": {
+   "name": "Warrior III (Virabhadrasana III)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Stand with your left side to the camera and balance on your left leg, far enough back that your whole body is in view.",
+   "category": "balance",
+   "checks": {
+    "standing_leg_straight": "Standing leg",
+    "torso_level": "Torso",
+    "arms_forward": "Arms"
+   }
+  },
+  "boat_pose": {
+   "name": "Boat Pose (Navasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Sit with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "strength",
+   "checks": {
+    "legs_straight": "Legs",
+    "v_shape": "V shape",
+    "arms_forward": "Arms"
+   }
+  },
+  "bow_pose": {
+   "name": "Bow Pose (Dhanurasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie face down with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "backbend",
+   "checks": {
+    "chest_lifted": "Chest",
+    "knees_bent": "Knees",
+    "thighs_lifted": "Thighs"
+   }
+  },
+  "high_lunge": {
+   "name": "High Lunge",
+   "hold": 30,
+   "view": "side",
+   "hint": "Stand with your left side to the camera and step your right foot back, keeping the back heel lifted.",
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "torso_upright": "Torso",
+    "arms_overhead": "Arms"
+   }
+  },
+  "pyramid_pose": {
+   "name": "Pyramid Pose (Parsvottanasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Stand with your left side to the camera and step one foot back. Keep both legs straight and fold over the front leg.",
+   "category": "standing",
+   "checks": {
+    "front_leg_straight": "Front leg",
+    "torso_folded": "Torso"
+   }
+  },
+  "side_plank": {
+   "name": "Side Plank (Vasisthasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie on your left side facing the camera. Press up to balance on your bottom hand and the edge of your foot.",
+   "category": "strength",
+   "checks": {
+    "body_straight": "Body line",
+    "bottom_arm_straight": "Bottom arm",
+    "top_arm_raised": "Top arm"
+   }
+  },
+  "dolphin_pose": {
+   "name": "Dolphin Pose",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Lower onto your forearms and lift your hips high.",
+   "category": "strength",
+   "checks": {
+    "arms_and_back_in_line": "Upper body",
+    "legs_straight": "Legs"
+   }
+  },
+  "sphinx_pose": {
+   "name": "Sphinx Pose (Salamba Bhujangasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Lie face down with your left side to the camera. Prop yourself up on your forearms.",
+   "category": "backbend",
+   "checks": {
+    "chest_lifted": "Chest",
+    "arms_upright": "Forearms"
+   }
+  },
+  "locust_pose": {
+   "name": "Locust Pose (Salabhasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie face down with your left side to the camera. Lift your chest and legs off the floor.",
+   "category": "backbend",
+   "checks": {
+    "chest_lifted": "Chest",
+    "legs_lifted": "Legs"
+   }
+  },
+  "upward_dog": {
+   "name": "Upward Facing Dog (Urdhva Mukha Svanasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie face down with your left side to the camera. Press into your hands to lift your chest and thighs.",
+   "category": "backbend",
+   "checks": {
+    "arms_straight": "Arms",
+    "chest_lifted": "Chest",
+    "thighs_lifted": "Thighs"
+   }
+  },
+  "staff_pose": {
+   "name": "Staff Pose (Dandasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Sit with your left side to the camera, legs stretched out in front of you.",
+   "category": "seated",
+   "checks": {
+    "torso_upright": "Torso",
+    "legs_straight": "Legs"
+   }
+  },
+  "extended_side_angle": {
+   "name": "Extended Side Angle (Utthita Parsvakonasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "back_leg_straight": "Back leg",
+    "arm_extended": "Top arm"
+   }
+  },
+  "half_moon": {
+   "name": "Half Moon Pose (Ardha Chandrasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "balance",
+   "checks": {
+    "standing_leg_straight": "Standing leg",
+    "raised_leg_lifted": "Raised leg",
+    "arms_vertical": "Arms"
+   }
+  },
+  "forearm_plank": {
+   "name": "Forearm Plank",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Rest on your forearms and step your feet back.",
+   "category": "strength",
+   "checks": {
+    "body_straight": "Body line",
+    "arms_upright": "Forearms"
+   }
+  },
+  "crow_pose": {
+   "name": "Crow Pose (Bakasana)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Plant your hands, bring your knees to your upper arms, and lift your feet.",
+   "category": "strength",
+   "checks": {
+    "hips_high": "Hips",
+    "knees_up": "Knees"
+   }
+  },
+  "camel_pose": {
+   "name": "Camel Pose (Ustrasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Kneel with your left side to the camera. Arch your back and reach your hands to your heels.",
+   "category": "backbend",
+   "checks": {
+    "thighs_vertical": "Thighs",
+    "chest_open": "Chest",
+    "arms_reaching": "Arms"
+   }
+  },
+  "fish_pose": {
+   "name": "Fish Pose (Matsyasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera. Prop yourself up on your elbows and lift your chest.",
+   "category": "backbend",
+   "checks": {
+    "legs_straight": "Legs",
+    "chest_lifted": "Chest"
+   }
+  },
+  "puppy_pose": {
+   "name": "Puppy Pose (Uttana Shishosana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Keep your hips over your knees and melt your chest to the floor.",
+   "category": "floor",
+   "checks": {
+    "thighs_vertical": "Thighs",
+    "chest_melting": "Upper back",
+    "arms_extended": "Arms"
+   }
+  },
+  "happy_baby": {
+   "name": "Happy Baby Pose (Ananda Balasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera. Bring your knees toward your armpits and hold your feet.",
+   "category": "floor",
+   "checks": {
+    "back_flat": "Back",
+    "knees_bent": "Knees",
+    "shins_vertical": "Shins"
+   }
+  },
+  "hero_pose": {
+   "name": "Hero Pose (Virasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Sit with your left side to the camera, kneeling with your hips resting between your heels.",
+   "category": "seated",
+   "checks": {
+    "torso_upright": "Torso",
+    "shins_down": "Legs",
+    "knees_bent": "Knees"
+   }
+  },
+  "standing_split": {
+   "name": "Standing Split (Urdhva Prasarita Eka Padasana)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Fold forward over one standing leg and lift the other leg as high as you can.",
+   "category": "balance",
+   "checks": {
+    "torso_folded": "Torso",
+    "standing_leg_straight": "Standing leg"
+   }
+  },
+  "reverse_warrior": {
+   "name": "Reverse Warrior (Viparita Virabhadrasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "back_leg_straight": "Back leg",
+    "arm_reaching": "Top arm"
+   }
+  },
+  "garland_pose": {
+   "name": "Garland Pose (Malasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "hips_low": "Hips",
+    "torso_upright": "Torso"
+   }
+  },
+  "crescent_lunge": {
+   "name": "Crescent Lunge (Anjaneyasana variant)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Stand with your left side to the camera. Step your right foot back, bend your front knee, and arch your back.",
+   "category": "standing",
+   "checks": {
+    "front_knee_bent": "Front knee",
+    "chest_lifted": "Chest",
+    "arms_reaching_back": "Arms"
+   }
+  },
+  "chaturanga": {
+   "name": "Chaturanga Dandasana",
+   "hold": 10,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Lower from plank until your elbows are at 90 degrees.",
+   "category": "strength",
+   "checks": {
+    "body_straight": "Body line",
+    "elbows_bent": "Elbows",
+    "forearms_vertical": "Forearms"
+   }
+  },
+  "upward_plank": {
+   "name": "Upward Plank (Purvottanasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Set up side-on to the camera. Plant your hands behind you and lift your hips high.",
+   "category": "strength",
+   "checks": {
+    "body_straight": "Body line",
+    "arms_straight": "Arms"
+   }
+  },
+  "table_top": {
+   "name": "Table Top Pose",
+   "hold": 30,
+   "view": "side",
+   "hint": "Set up side-on to the camera on your hands and knees.",
+   "category": "strength",
+   "checks": {
+    "back_flat": "Back",
+    "arms_vertical": "Arms",
+    "thighs_vertical": "Thighs"
+   }
+  },
+  "plow_pose": {
+   "name": "Plow Pose (Halasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera. Lift your legs up and over your head until your toes touch the floor.",
+   "category": "floor",
+   "checks": {
+    "torso_vertical": "Torso",
+    "legs_straight": "Legs"
+   }
+  },
+  "goddess_pose": {
+   "name": "Goddess Pose (Utkata Konasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "left_knee_bent": "Left leg",
+    "right_knee_bent": "Right leg",
+    "torso_upright": "Torso"
+   }
+  },
+  "side_lunge": {
+   "name": "Side Lunge (Skandasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "bent_knee_deep": "Bent leg",
+    "straight_leg_extended": "Straight leg"
+   }
+  },
+  "seated_wide_angle": {
+   "name": "Seated Wide Angle (Upavistha Konasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "seated",
+   "checks": {
+    "left_leg_straight": "Left leg",
+    "right_leg_straight": "Right leg",
+    "legs_wide": "Leg width"
+   }
+  },
+  "bound_angle_pose": {
+   "name": "Bound Angle Pose (Baddha Konasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "seated",
+   "checks": {
+    "torso_upright": "Torso",
+    "knees_bent": "Legs"
+   }
+  },
+  "standing_hand_to_big_toe": {
+   "name": "Standing Hand to Big Toe (Utthita Hasta Padangusthasana)",
+   "hold": 15,
+   "view": "front",
+   "hint": null,
+   "category": "balance",
+   "checks": {
+    "standing_leg_straight": "Standing leg",
+    "lifted_leg_straight": "Lifted leg",
+    "leg_lifted_high": "Leg height"
+   }
+  },
+  "standing_side_bend": {
+   "name": "Standing Side Bend",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "legs_straight": "Legs",
+    "torso_bending": "Torso"
+   }
+  },
+  "star_pose": {
+   "name": "Five Pointed Star",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "torso_upright": "Torso",
+    "legs_wide": "Leg width",
+    "arms_wide": "Arms"
+   }
+  },
+  "halfway_lift": {
+   "name": "Halfway Lift (Ardha Uttanasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Stand with your left side to the camera. Hinge at your hips to bring your torso parallel to the floor.",
+   "category": "standing",
+   "checks": {
+    "legs_straight": "Legs",
+    "back_flat": "Back"
+   }
+  }
+ }
+}

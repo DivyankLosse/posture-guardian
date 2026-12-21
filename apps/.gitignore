@@ -1,0 +1,11 @@
+# Built apps, helpers and caches
+build/
+dist/
+.build/
+.gradle/
+.kotlin/
+local.properties
+# Made by xcodegen from project.yml
+apple/Phone/Sunfold.xcodeproj/
+__pycache__/
+.DS_Store

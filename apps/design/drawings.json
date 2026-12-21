@@ -1,0 +1,6 @@
+{
+  "mountain_pose": "pose-mountain-v2", "tree_pose": "pose-tree-v3", "warrior_two": "pose-warrior-two-v2", "downward_dog": "pose-downward-dog-v2",
+  "bridge_pose": "pose-bridge-v2", "low_lunge": "pose-low-lunge", "cobra_pose": "pose-cobra", "triangle_pose": "pose-triangle", "childs_pose": "pose-childs",
+  "chair_pose": "pose-chair", "plank_pose": "pose-plank", "warrior_three": "pose-warrior-three", "standing_forward_fold": "pose-standing-fold",
+  "seated_forward_fold": "pose-seated-fold", "warrior_one": "pose-warrior-one", "boat_pose": "pose-boat"
+}
