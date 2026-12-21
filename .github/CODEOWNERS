@@ -1,0 +1,10 @@
+# Files that decide what passes need the owner's review.
+/.github/           @DivyankLosse
+/.claude/           @DivyankLosse
+/scripts/check.sh   @DivyankLosse
+/REVIEW.md          @DivyankLosse
+/pytest.ini         @DivyankLosse
+/tests/             @DivyankLosse
+/common/tests/      @DivyankLosse
+/client/tests/      @DivyankLosse
+/yoga/tests/        @DivyankLosse
