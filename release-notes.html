@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Release notes: Posture Guardian</title>
+  <meta name="description" content="What changed in each Posture Guardian build." />
+  <meta name="theme-color" content="#111417" />
+  <meta property="og:title" content="Release notes: Posture Guardian" />
+  <meta property="og:description" content="What changed in each Posture Guardian build." />
+  <meta property="og:image" content="https://divyanklosse.github.io/posture-guardian/og.png" />
+  <link rel="icon" href="/posture-guardian/favicon.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="/posture-guardian/assets/main-B8wJxu5U.js"></script>
+  <link rel="stylesheet" crossorigin href="/posture-guardian/assets/main-BUnGbBPM.css">
+  <link rel="canonical" href="https://divyanklosse.github.io/posture-guardian/release-notes.html" />
+  <meta property="og:url" content="https://divyanklosse.github.io/posture-guardian/release-notes.html" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-nav" data-nav>
+    <a class="brand" href="/posture-guardian/" aria-label="Posture Guardian home">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="2" y1="17" x2="26" y2="14" /><circle cx="19" cy="9" r="4" /></svg>
+      <span>Posture Guardian</span>
+    </a>
+    <a class="btn btn-small" href="/posture-guardian/download.html">Download</a>
+  </header>
+  <main id="main" class="page">
+    <div class="wrap">
+      <h1>Release notes</h1>
+      <h2 id="v0-1-0">Version 0.1.0, pre-release</h2>
+      <p class="updated">Published 22 December 2026 on GitHub as <code>native-v0.1.0</code>. <a href="https://github.com/DivyankLosse/posture-guardian/releases/tag/native-v0.1.0" rel="noopener">Release page and files</a>.</p>
+      <p>The first pre-release of the native apps. Keel watches how you sit at a desk and reminds you once after 30 seconds away from your own position. Sunfold guides a week of yoga, with pose checks by camera on computers and by time and voice on Android. Both work without an account and without the internet. Camera pictures are used in memory and are not saved or sent.</p>
+      <h3>Files</h3>
+      <ul>
+        <li><code>Keel.dmg</code>, <code>Sunfold.dmg</code>: Mac with Apple silicon, macOS 15 or later.</li>
+        <li><code>Keel-Setup.exe</code>, <code>Sunfold-Setup.exe</code>: Windows 10 or 11, 64-bit Intel or AMD.</li>
+        <li><code>Sunfold.apk</code>: Android 8 or later.</li>
+      </ul>
+      <p>Not available: Macs with Intel processors, and Keel on phones. Sunfold for iPhone is coming later. Checksums and install steps are in the <a href="/posture-guardian/download.html">download center</a>.</p>
+      <h3>What has been tested</h3>
+      <ul>
+        <li>Mac: installed from the disk image and started on an Apple silicon Mac.</li>
+        <li>Windows: built and checked on a Mac. Not yet run on a Windows computer.</li>
+        <li>Android: run on a virtual phone with Android 15. Not yet on a real phone.</li>
+      </ul>
+      <h3>Known limits</h3>
+      <ul>
+        <li>The files are not signed with an Apple or Microsoft certificate, so each system warns the first time.</li>
+        <li>The Android file is signed with a test key. A later version may need this one removed first, which deletes its saved practice.</li>
+        <li>Pose limits are estimates and have not been tuned on many people.</li>
+        <li>34 of the 50 poses have no drawing yet.</li>
+        <li>Keel does not measure a forward head or your spine.</li>
+        <li>On Windows, blocking the pose library&rsquo;s own usage statistics has not been confirmed yet. On the Mac it has.</li>
+      </ul>
+      <p>These apps are not medical devices.</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Posture Guardian. Keel and Sunfold are working names.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/posture-guardian/release-notes.html">Release notes</a></li>
+          <li><a href="/posture-guardian/support.html">Support</a></li>
+          <li><a href="/posture-guardian/privacy.html">Privacy policy</a></li>
+          <li><a href="/posture-guardian/terms.html">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
