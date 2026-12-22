@@ -2,7 +2,7 @@
 
 <a href="https://divyanklosse.github.io/posture-guardian/"><img src="docs/readme/banner.webp" alt="Keel and Sunfold. Sit level, move gently: two quiet apps that work on your own device. The Keel and Sunfold windows in front of a lake at dawn." width="100%"></a>
 
-<br><br>
+<br>
 
 **Keel** tells you when you have been leaning too long. **Sunfold** guides a short yoga practice when the work stops.<br>
 No account. Camera pictures are never saved or sent.
@@ -13,7 +13,7 @@ No account. Camera pictures are never saved or sent.
 &nbsp;
 [![Download](https://img.shields.io/badge/Download-32173F?style=for-the-badge)](#download)
 &nbsp;
-[![User guide](https://img.shields.io/badge/User_guide-0F1418?style=for-the-badge)](docs/handover/USER-GUIDE.md)
+[![User guide](https://img.shields.io/badge/User_guide-4A6475?style=for-the-badge)](docs/handover/USER-GUIDE.md)
 
 [![checks](https://github.com/DivyankLosse/posture-guardian/actions/workflows/checks.yml/badge.svg?event=pull_request)](https://github.com/DivyankLosse/posture-guardian/actions/workflows/checks.yml)
 
@@ -84,15 +84,11 @@ Version 0.1.0 is a **pre-release**.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A([Camera]) --> B[Points on shoulders,<br>head and hips]
-    B --> C[Angles compared with<br>your position or the pose]
-    C --> D([One plain sentence<br>when it helps])
-    B -.-> E[Picture discarded]
-```
+| 1. Camera | 2. Points | 3. Compare | 4. One sentence |
+|---|---|---|---|
+| A picture is read into memory | Shoulders, head and hips are found, then the picture is dropped | Angles are compared with your own position, or with the pose | Said only when it helps |
 
-Everything in this picture happens on your computer.
+All four steps happen on your computer.
 
 - **Camera pictures are not saved or sent.** Each one is measured in memory, then dropped.
 - **Your history, name and answers stay on the device.** There is no account and no server.
