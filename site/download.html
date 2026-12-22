@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Download Keel and Sunfold: Posture Guardian</title>
+  <meta name="description" content="Download Keel and Sunfold 0.1.0, a pre-release for Mac, Windows and Android, with checksums, system requirements and install steps." />
+  <meta name="theme-color" content="#111417" />
+  <meta property="og:title" content="Download Keel and Sunfold" />
+  <meta property="og:description" content="Download Keel and Sunfold 0.1.0, a pre-release for Mac, Windows and Android, with checksums, system requirements and install steps." />
+  <meta property="og:image" content="/og.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-nav" data-nav>
+    <a class="brand" href="/" aria-label="Posture Guardian home">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="2" y1="17" x2="26" y2="14" /><circle cx="19" cy="9" r="4" /></svg>
+      <span>Posture Guardian</span>
+    </a>
+    <a class="btn btn-small" href="/">Home</a>
+  </header>
+  <main id="main" class="download-page">
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h1 id="download-title" class="section-title">Download</h1>
+        <p class="section-lede">This is a pre-release, <span data-release-version>version 0.1.0</span>. The Mac apps have been installed and run; the Windows apps have not yet run on a real Windows computer. Nothing has been through an app store or a paid signing check.</p>
+        <p class="dl-detect" data-download-detect aria-live="polite"></p>
+        <div class="dl-grid is-pending" data-download-grid>
+          <div class="dl-choose">
+            <p class="dl-label" id="dl-app-label">App</p>
+            <div class="selector" role="group" aria-labelledby="dl-app-label">
+              <button type="button" class="seg seg-keel" aria-pressed="true" data-product="keel">Keel</button>
+              <button type="button" class="seg seg-sun" aria-pressed="false" data-product="sunfold">Sunfold</button>
+            </div>
+            <p class="dl-label" id="dl-os-label">System</p>
+            <div class="selector" role="group" aria-labelledby="dl-os-label" data-platform-selector></div>
+          </div>
+          <div class="download-panel" data-download-panel data-install-href="#install-" data-heading-level="2" aria-live="polite"></div>
+        </div>
+        <p class="note" data-download-note></p>
+      </div>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <h2 id="install-title" class="section-title">Install</h2>
+        <p class="section-lede">The apps are not signed with a paid Apple or Microsoft certificate, so each system shows a warning the first time. Continue only if the checksum matches the one on this page.</p>
+        <div class="req" role="region" aria-labelledby="req-title" tabindex="0">
+          <h3 id="req-title" class="req-title">What runs where</h3>
+          <table class="req-table">
+            <thead><tr><th scope="col">System</th><th scope="col">Keel</th><th scope="col">Sunfold</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Mac with Apple silicon, macOS 15 or later</th><td data-label="Keel">Keel.dmg</td><td data-label="Sunfold">Sunfold.dmg</td></tr>
+              <tr><th scope="row">Windows 10 or 11, 64-bit Intel or AMD</th><td data-label="Keel">Keel-Setup.exe</td><td data-label="Sunfold">Sunfold-Setup.exe</td></tr>
+              <tr><th scope="row">Android 8 or later</th><td data-label="Keel">Not available</td><td data-label="Sunfold">Sunfold.apk</td></tr>
+              <tr><th scope="row">iPhone</th><td data-label="Keel">Not available</td><td data-label="Sunfold">Coming soon</td></tr>
+            </tbody>
+          </table>
+          <p class="req-note">Macs with an Intel processor are not supported. There is no iPad or Linux version. The Windows apps have been built and checked, but have not yet run on a real Windows computer.</p>
+        </div>
+        <div class="install-cols">
+          <div id="install-macos">
+            <h3>Mac</h3>
+            <ol class="steps">
+              <li>Open the <code>.dmg</code> and drag the app to Applications.</li>
+              <li>Open the app. macOS says it cannot check it. Choose <strong>Done</strong>.</li>
+              <li>Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>. Scroll down and choose <strong>Open Anyway</strong> next to the app&rsquo;s name.</li>
+              <li>Confirm with your password or Touch ID.</li>
+            </ol>
+            <p class="check">Check the file first in Terminal:<br /><code>shasum -a 256 ~/Downloads/Keel.dmg</code></p>
+          </div>
+          <div id="install-windows">
+            <h3>Windows</h3>
+            <ol class="steps">
+              <li>Run the setup file. You do not need an administrator.</li>
+              <li>If <em>Windows protected your PC</em> appears, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+              <li>Start the app from the Start menu.</li>
+            </ol>
+            <p class="check">Check the file first in PowerShell:<br /><code>Get-FileHash .\Keel-Setup.exe</code></p>
+            <p class="check">If the app cannot use the camera, open Settings, Privacy &amp; security, Camera, and allow desktop apps to use it.</p>
+          </div>
+          <div id="install-android">
+            <h3>Android (Sunfold)</h3>
+            <ol class="steps">
+              <li>Open <code>Sunfold.apk</code> on the phone.</li>
+              <li>Allow your browser or file app to install apps when Android asks, then choose <strong>Install</strong>.</li>
+            </ol>
+            <p class="check">This file is signed with a test key. A later store version will not update it: you would uninstall this one first, which also deletes its saved practice.</p>
+          </div>
+          <div id="install-iphone">
+            <h3>iPhone</h3>
+            <p class="check">Sunfold for iPhone is coming soon. There is no file to install yet.</p>
+          </div>
+        </div>
+        <h3 class="remove-title" id="remove">Removing an app</h3>
+        <ul class="remove">
+          <li><strong>Mac:</strong> quit the app and move it to the Bin.</li>
+          <li><strong>Windows:</strong> Settings, Apps, Installed apps. Your history stays on the computer.</li>
+          <li><strong>Android:</strong> uninstall as usual. This deletes everything the app saved.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Posture Guardian. Keel and Sunfold are working names.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/release-notes.html">Release notes</a></li>
+          <li><a href="/support.html">Support</a></li>
+          <li><a href="/privacy.html">Privacy policy</a></li>
+          <li><a href="/terms.html">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

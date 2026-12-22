@@ -1,0 +1,74 @@
+{
+ "day1": {
+  "sk1": "#bad1d0",
+  "sk2": "#e4e0cd",
+  "sk3": "#fadebc",
+  "sun": "#fff5db",
+  "glow": "#ffdfa7",
+  "nearS": "#3a5e4a",
+  "ground": "#5e8055"
+ },
+ "day2": {
+  "sk1": "#b4d0d1",
+  "sk2": "#dee1d2",
+  "sk3": "#f9e4c5",
+  "sun": "#fff7e0",
+  "glow": "#ffe5af",
+  "nearS": "#385e47",
+  "ground": "#5c8153"
+ },
+ "day3": {
+  "sk1": "#aeced1",
+  "sk2": "#d8e2d6",
+  "sk3": "#f7eace",
+  "sun": "#fff9e5",
+  "glow": "#ffeab7",
+  "nearS": "#365d44",
+  "ground": "#59824d"
+ },
+ "day4": {
+  "sk1": "#aacbd1",
+  "sk2": "#d4e2d9",
+  "sk3": "#f6efd5",
+  "sun": "#fffbe9",
+  "glow": "#ffefbc",
+  "nearS": "#345b42",
+  "ground": "#58814a"
+ },
+ "day5": {
+  "sk1": "#b1bfc4",
+  "sk2": "#dad7c7",
+  "sk3": "#f7eac9",
+  "sun": "#fff6dc",
+  "glow": "#ffe0a5",
+  "nearS": "#325241",
+  "ground": "#547749"
+ },
+ "day6": {
+  "sk1": "#b9b3b7",
+  "sk2": "#e1cbb5",
+  "sk3": "#f9e5bc",
+  "sun": "#fff1cf",
+  "glow": "#ffd18e",
+  "nearS": "#304a40",
+  "ground": "#526c4a"
+ },
+ "day7": {
+  "sk1": "#c1a6aa",
+  "sk2": "#e8c0a3",
+  "sk3": "#fae0b0",
+  "sun": "#ffedc2",
+  "glow": "#ffc277",
+  "nearS": "#2e413f",
+  "ground": "#50624a"
+ },
+ "night": {
+  "sk1": "#1F1B33",
+  "sk2": "#332A4A",
+  "sk3": "#5C4560",
+  "sun": "#F6D9A0",
+  "glow": "#B9805F",
+  "nearS": "#16232A",
+  "ground": "#263b38"
+ }
+}
