@@ -29,7 +29,7 @@ ALIGN_DIR_NAME = "Align"
 LEGACY_DIR_NAME = "PostureGuardian"
 
 # Which app owns which file. Used by the migration and by the uninstallers.
-POISE_FILES = ("widget_position.json", "session_stats.json")
+POISE_FILES = ("widget_position.json", "session_stats.json", "session_history.jsonl")
 ALIGN_FILES = ("preferences.json", "practice_log.jsonl",
                "programme_progress.json", "measurements.jsonl")
 

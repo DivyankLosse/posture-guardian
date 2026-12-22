@@ -1,0 +1,56 @@
+{
+  "welcome": {
+    "title": "Yoga, one steady day at a time",
+    "text": "A few questions first. Then Sunfold plans your week and stays with you through every hold.",
+    "button": "Let’s get started"
+  },
+  "goal": {
+    "title": "What brings you here?",
+    "text": "This chooses your first week.",
+    "options": [
+      { "id": "move", "title": "I want to move more", "text": "A short mixed practice each day", "week": "seven_days_of_moving", "came": "to move more" },
+      { "id": "strength", "title": "I want to get stronger", "text": "Standing and core holds", "week": "building_strength", "came": "to get stronger" },
+      { "id": "open", "title": "I want to loosen up", "text": "Folds and openers", "week": "open_and_lengthen", "came": "to loosen up" },
+      { "id": "calm", "title": "I want to slow down", "text": "Quiet shapes for the end of the day", "week": "wind_down", "came": "to slow down" }
+    ]
+  },
+  "experience": {
+    "title": "Have you done yoga before?",
+    "text": "This sets how long you hold each pose.",
+    "options": [
+      { "id": "new", "title": "This is my first time", "text": "Short holds to begin with", "pace": 0.6 },
+      { "id": "some", "title": "A few times", "text": "Slightly shorter holds", "pace": 0.8 },
+      { "id": "often", "title": "I practise often", "text": "Full holds", "pace": 1 }
+    ]
+  },
+  "about": {
+    "title": "A little about you",
+    "text": "Both are up to you.",
+    "age": { "title": "Age", "options": ["Under 18", "18 to 29", "30 to 44", "45 to 59", "60 or over"] },
+    "gender": { "title": "Gender", "options": ["Woman", "Man", "Another", "Rather not say"] }
+  },
+  "reminder": {
+    "title": "When do you want to practise?",
+    "text": "Sunfold can remind you once a day.",
+    "options": [
+      { "id": "morning", "title": "In the morning", "minutes": 450 },
+      { "id": "midday", "title": "Around midday", "minutes": 750 },
+      { "id": "evening", "title": "In the evening", "minutes": 1140 },
+      { "id": "none", "title": "No reminder" }
+    ],
+    "refused": "Notifications are switched off for Sunfold. You can allow them in your system settings."
+  },
+  "sign": {
+    "title": "What should we call you?",
+    "text": "Your profile is kept on this device.",
+    "name": "Name",
+    "email": "Email, if you like",
+    "wrong": "That email looks incomplete.",
+    "button": "Create my profile"
+  },
+  "plan": {
+    "title": "Your week is ready",
+    "care": "Go at your own pace and stop if anything hurts. Sunfold does not replace a doctor or a teacher.",
+    "button": "Show my week"
+  }
+}

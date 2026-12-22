@@ -13,6 +13,7 @@ built-in laptop webcams at typical desk-sitting distance. This is an accepted v1
 import math
 import logging
 from dataclasses import dataclass
+from typing import Optional
 
 @dataclass
 class DeviationScore:
@@ -21,6 +22,7 @@ class DeviationScore:
     threshold: float
     is_flagged: bool
     severity: float         # measured_value / threshold, minimum 0.0
+    display_angle_deg: Optional[float] = None
 
 def _angle_from_horizontal(p1: tuple, p2: tuple) -> float:
     """
@@ -48,9 +50,31 @@ def _angle_from_vertical(p1: tuple, p2: tuple) -> float:
     # Swap dx and dy to get angle relative to vertical (y-axis)
     return abs(math.degrees(math.atan2(dx, dy)))
 
-def check_lateral_head_tilt(pts: dict, threshold_deg: float = 10.0) -> DeviationScore:
+
+def _signed_aspect_angle_from_horizontal(
+    left_pt: tuple, right_pt: tuple, aspect_ratio: float = 1.0
+) -> float:
+    """Compute signed angle from horizontal in degrees, corrected for frame aspect ratio.
+
+    The engine expects an unmirrored frame (the interface mirrors for display).
+    Positive means the person's own RIGHT side is lower; negative means LEFT.
+    """
+    scale_x = aspect_ratio if aspect_ratio > 0 else 1.0
+    dx = abs(right_pt[0] - left_pt[0]) * scale_x
+    dy = right_pt[1] - left_pt[1]
+    if dx == 0.0 and dy == 0.0:
+        return 0.0
+    return math.degrees(math.atan2(dy, dx))
+
+
+def check_lateral_head_tilt(
+    pts: dict, threshold_deg: float = 10.0, aspect_ratio: float = 1.0
+) -> DeviationScore:
     """Checks for lateral head tilt deviation."""
     angle = _angle_from_horizontal(pts["left_ear"], pts["right_ear"])
+    display_angle = _signed_aspect_angle_from_horizontal(
+        pts["left_ear"], pts["right_ear"], aspect_ratio=aspect_ratio
+    )
     is_flagged = angle > threshold_deg
     severity = max(0.0, angle / threshold_deg if threshold_deg > 0 else 0.0)
     return DeviationScore(
@@ -58,12 +82,18 @@ def check_lateral_head_tilt(pts: dict, threshold_deg: float = 10.0) -> Deviation
         measured_value=angle,
         threshold=threshold_deg,
         is_flagged=is_flagged,
-        severity=severity
+        severity=severity,
+        display_angle_deg=display_angle,
     )
 
-def check_shoulder_tilt(pts: dict, threshold_deg: float = 8.0) -> DeviationScore:
+def check_shoulder_tilt(
+    pts: dict, threshold_deg: float = 8.0, aspect_ratio: float = 1.0
+) -> DeviationScore:
     """Checks for shoulder tilt deviation."""
     angle = _angle_from_horizontal(pts["left_shoulder"], pts["right_shoulder"])
+    display_angle = _signed_aspect_angle_from_horizontal(
+        pts["left_shoulder"], pts["right_shoulder"], aspect_ratio=aspect_ratio
+    )
     is_flagged = angle > threshold_deg
     severity = max(0.0, angle / threshold_deg if threshold_deg > 0 else 0.0)
     return DeviationScore(
@@ -71,7 +101,8 @@ def check_shoulder_tilt(pts: dict, threshold_deg: float = 8.0) -> DeviationScore
         measured_value=angle,
         threshold=threshold_deg,
         is_flagged=is_flagged,
-        severity=severity
+        severity=severity,
+        display_angle_deg=display_angle,
     )
 
 def check_trunk_lean(pts: dict, threshold_deg: float = 12.0) -> DeviationScore:
@@ -157,24 +188,32 @@ def _get_threshold(config: dict, key: str, default: float) -> float:
     except (TypeError, ValueError):
         return default
 
-def compute_front_scores(pts: dict, baseline: dict, config: dict) -> dict[str, DeviationScore]:
+def compute_front_scores(
+    pts: dict,
+    baseline: dict,
+    config: dict,
+    aspect_ratio: float = 1.0,
+    log_skipped_trunk: bool = True,
+) -> dict[str, DeviationScore]:
     """
     Computes all frontal posture scores based on input points, baseline, and config.
     Returns a dictionary of DeviationScore objects.
+    Expects landmarks from an unmirrored frame.
     """
     scores = {}
     
     t_lat = _get_threshold(config, "lateral_head_tilt", 10.0)
-    scores["lateral_head_tilt"] = check_lateral_head_tilt(pts, t_lat)
+    scores["lateral_head_tilt"] = check_lateral_head_tilt(pts, t_lat, aspect_ratio=aspect_ratio)
     
     t_sh = _get_threshold(config, "shoulder_tilt", 8.0)
-    scores["shoulder_tilt"] = check_shoulder_tilt(pts, t_sh)
+    scores["shoulder_tilt"] = check_shoulder_tilt(pts, t_sh, aspect_ratio=aspect_ratio)
     
     t_trunk = _get_threshold(config, "trunk_lean", 12.0)
     try:
         scores["trunk_lean"] = check_trunk_lean(pts, t_trunk)
     except ValueError as e:
-        logging.warning(f"Skipping trunk_lean check: {e}")
+        if log_skipped_trunk:
+            logging.warning(f"Skipping trunk_lean check: {e}")
     
     t_fwd = _get_threshold(config, "forward_head", 15.0)
     try:

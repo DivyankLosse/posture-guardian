@@ -145,3 +145,45 @@ def test_compute_front_scores_no_mid_hip(perfect_posture_pts, perfect_baseline):
     assert "forward_head" in scores
     assert "slouch" in scores
     assert "trunk_lean" not in scores
+
+
+def test_signed_aspect_corrected_angles_16_9_and_4_3(perfect_posture_pts):
+    """display_angle_deg is signed (+ = person's RIGHT lower, - = LEFT lower)
+    and corrected for frame aspect ratio, while measured_value is unchanged."""
+    # Unmirrored frame: person's right shoulder is at smaller x (0.35), left at larger x (0.65).
+    # True 4.5 deg at 16:9: dy_norm / dx_norm = tan(4.5 deg) * (16 / 9)
+    dx_norm = 0.30
+    dy_true_16_9 = dx_norm * math.tan(math.radians(4.5)) * (16.0 / 9.0)
+
+    # Case 1: person's RIGHT shoulder is lower (right_y > left_y)
+    pts_right = dict(perfect_posture_pts)
+    pts_right["right_shoulder"] = (0.35, 0.4 + dy_true_16_9)
+    pts_right["left_shoulder"] = (0.65, 0.4)
+    score_r = check_shoulder_tilt(pts_right, threshold_deg=8.0, aspect_ratio=16.0 / 9.0)
+    assert math.isclose(score_r.display_angle_deg, 4.5, abs_tol=1e-4)
+    assert score_r.display_angle_deg > 0
+    # measured_value remains distorted (~8.0 deg) and unchanged
+    score_r_raw = check_shoulder_tilt(pts_right, threshold_deg=8.0)
+    assert math.isclose(score_r.measured_value, score_r_raw.measured_value, abs_tol=1e-9)
+    assert math.isclose(score_r.measured_value, 7.96, abs_tol=0.1)
+
+    # Case 2: person's LEFT shoulder is lower (left_y > right_y)
+    pts_left = dict(perfect_posture_pts)
+    pts_left["right_shoulder"] = (0.35, 0.4)
+    pts_left["left_shoulder"] = (0.65, 0.4 + dy_true_16_9)
+    score_l = check_shoulder_tilt(pts_left, threshold_deg=8.0, aspect_ratio=16.0 / 9.0)
+    assert math.isclose(score_l.display_angle_deg, -4.5, abs_tol=1e-4)
+    assert score_l.display_angle_deg < 0
+
+    # Case 3: level -> 0.0
+    score_lvl = check_shoulder_tilt(perfect_posture_pts, threshold_deg=8.0, aspect_ratio=16.0 / 9.0)
+    assert score_lvl.display_angle_deg == 0.0
+
+    # Case 4: 4:3 aspect ratio on lateral_head_tilt
+    dy_true_4_3 = 0.20 * math.tan(math.radians(6.0)) * (4.0 / 3.0)
+    pts_head = dict(perfect_posture_pts)
+    pts_head["right_ear"] = (0.4, 0.2 + dy_true_4_3)
+    pts_head["left_ear"] = (0.6, 0.2)
+    head_r = check_lateral_head_tilt(pts_head, threshold_deg=10.0, aspect_ratio=4.0 / 3.0)
+    assert math.isclose(head_r.display_angle_deg, 6.0, abs_tol=1e-4)
+    assert math.isclose(head_r.measured_value, check_lateral_head_tilt(pts_head, 10.0).measured_value, abs_tol=1e-9)

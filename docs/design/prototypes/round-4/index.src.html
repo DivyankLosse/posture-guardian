@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sunfold: character and landscape in place</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ysabeau:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",sans-serif;--sun:"Ysabeau",Optima,Candara,serif;--plum:#33173F;--plum2:#5E4167;--cream:#FBF3EA;--ember:#A9431F;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #2F6FDE;outline-offset:2px}
+body{font:15px/1.45 var(--ui);color:var(--plum);background:#AEB6B5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+#bar{flex:none;display:flex;gap:14px 20px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 16px;background:#24282A;color:#EDEFEF;font-size:13px}
+.seg{display:flex;border:1px solid #5B6265;border-radius:7px;overflow:hidden}.seg button,#play{padding:5px 12px}.seg [aria-pressed=true]{background:#EDEFEF;color:#17171A}#play{border:1px solid #5B6265;border-radius:7px}
+#bar label{display:flex;gap:8px;align-items:center}
+#stage{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;left:50%;top:50%;transform-origin:0 0;display:none}.view.on{display:block}
+.win{position:relative;width:1240px;height:790px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #0000002e,0 30px 80px -12px #10161a73;background:var(--cream)}
+.tl{position:absolute;left:27px;top:27px;display:flex;gap:8px;z-index:9}.tl i{width:12px;height:12px;border-radius:50%;background:#EC6A5E}.tl i:nth-child(2){background:#F4BF4F}.tl i:nth-child(3){background:#61C554}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{position:absolute;left:14px;top:14px;bottom:14px;width:188px;border-radius:18px;background:#FFFBF4D1;backdrop-filter:blur(20px) saturate(1.3);padding:54px 12px 16px;display:flex;flex-direction:column;gap:2px;z-index:8;box-shadow:inset 0 0 0 1px #ffffffa0}
+.side b{font:600 27px var(--sun);padding:0 12px 12px}.side button{text-align:left;padding:9px 12px;border-radius:10px}.side [aria-current]{background:var(--plum);color:var(--cream)}.side p{margin-top:auto;padding:0 12px;font-size:13px;color:var(--plum2)}
+@media(prefers-reduced-transparency:reduce){.side{background:#FFFBF4;backdrop-filter:none}}
+.go{background:var(--plum);color:#FFF8EE;border-radius:99px;padding:13px 28px;font-weight:600;font-size:16px;transition:transform .18s var(--ease)}.go:active{transform:scale(.97)}
+h1{font:500 104px/.88 var(--sun);letter-spacing:-.025em;text-wrap:balance}
+.tag{position:absolute;z-index:7;font-size:12px;line-height:1.3;padding:4px 9px;border-radius:6px;background:#FFFBF4E8;color:var(--plum)}
+.copy{position:absolute;left:238px;top:74px;width:460px;z-index:4}.copy .k{font-size:15px;margin-bottom:14px}.copy p{font:400 23px/1.3 var(--sun);margin:20px 0 24px;max-width:17em}
+/* motion */
+.sway{animation:sway 6.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}.sway.slow{animation-duration:9s;animation-delay:-3s}g:nth-child(3n)>.sway{animation-delay:-2.2s}g:nth-child(2n)>.sway{animation-duration:8s}
+@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.5deg)}}
+.drift{animation:drift 70s linear infinite alternate}@keyframes drift{to{transform:translateX(150px)}}
+.glint{animation:glint 4s ease-in-out infinite alternate}@keyframes glint{from{opacity:.35;transform:translateX(-5px)}to{opacity:1;transform:translateX(5px)}}
+.breathe{animation:breathe 5.6s ease-in-out infinite alternate}@keyframes breathe{from{transform:scale(1,1)}to{transform:scale(1.003,1.009)}}
+.still *,.still{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* a figure is drawn twice and clipped at one line; only the part above it breathes, so nothing separates */
+.fig{position:relative;display:block}.fig img{display:block;height:100%;width:auto}.fig .up{position:absolute;inset:0;clip-path:inset(0 0 calc(100% - var(--cut)) 0);transform-origin:50% var(--cut)}.fig .low{clip-path:inset(var(--cut) 0 0 0)}
+.stop{cursor:pointer}.stop text{font:600 17px var(--ui);text-anchor:middle;fill:var(--plum)}.stop .nm{font:600 15px var(--ui);fill:#FFF8EA}
+/* pose */
+#pose .plate{position:absolute;inset:0;background:linear-gradient(#DCE3D1,#C9D5BE)}#pose .disc{position:absolute;left:603px;top:78px;width:470px;height:470px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFF3D0,#F7D58F 70%,#EFBE70)}
+#pose .floor{position:absolute;left:0;right:0;top:556px;bottom:0;background:linear-gradient(#A9BB92,#8CA47C)}
+.hero{position:absolute;left:838px;top:604px;z-index:3}.hero img{position:absolute;bottom:-11px;left:0;transform:translateX(-50%);max-width:none;opacity:0;transition:opacity .28s}.hero img.on{opacity:1}
+.hero .sh{position:absolute;height:34px;border-radius:50%;background:radial-gradient(closest-side,#22372AB8,#22372A00);transform:translate(-46%,-50%)}
+#pose .copy{top:70px;width:302px}#pose h1{font-size:78px}#pose .sk{font:italic 400 20px var(--sun);margin-top:10px}#pose .hold{margin:22px 0 22px;display:flex;gap:12px;align-items:center;font-size:15px}#pose .hold b{font:300 66px/.8 var(--sun)}
+#pose li{list-style:none;padding:8px 0;border-top:1px solid #33173F33;display:flex;justify-content:space-between;gap:14px}#pose ul{padding:0;margin-top:8px}#pose h2{font:600 16px var(--ui)}
+.film{position:absolute;left:226px;right:26px;bottom:20px;height:108px;display:flex;gap:6px;z-index:5}.film button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;padding:6px;border-radius:12px;font-size:14px;color:#24152B}.film img{max-height:66px;max-width:104px}.film [aria-pressed=true]{background:#FFFBF4}
+/* done */
+#done .copy{width:600px}#done .copy h1{font-size:104px}#done .copy p{max-width:15em;margin:16px 0 18px}
+/* phones */
+.phones{display:flex;gap:34px}.ph{position:relative;width:340px;height:736px;border-radius:50px;overflow:hidden;background:var(--cream);box-shadow:0 0 0 9px #17171A,0 30px 70px -14px #10161a90}
+.ph h1{font-size:57px}.ph .in{position:absolute;left:24px;right:24px;z-index:5}.ph p{font:400 20px/1.3 var(--sun);margin:12px 0 18px}.ph .go{width:100%;min-height:52px}.ph .st{position:absolute;top:17px;left:34px;right:30px;display:flex;justify-content:space-between;font-weight:600;font-size:15px;z-index:6}
+.ph .sheet{position:absolute;left:0;right:0;bottom:0;padding:20px 24px 30px;background:#FFFBF4;border-radius:28px 28px 0 0;z-index:5}.ph .sheet h1{font-size:44px}
+</style></head><body>
+<div id="bar"><div class="seg" id="views"><button data-v="week">Week</button><button data-v="pose">Pose</button><button data-v="done">Finished</button><button data-v="phone">Phone</button></div>
+<label>Dawn <input id="time" type="range" min="0" max="1" step=".005" aria-label="Time of day"> Dusk</label><button id="play">Play the week</button><div class="seg" id="mo"><button data-m="1">Motion</button><button data-m="0">Still</button></div><span>Prototype. Sample data.</span></div>
+<main id="stage">
+<section class="view win" id="week"><div class="tl"><i></i><i></i><i></i></div><svg class="scene" viewBox="0 0 1240 790" data-fig="welcome"></svg>
+<nav class="side"><b>Sunfold</b><button aria-current="page">This week</button><button data-go="pose">Poses</button><button data-na>Practice log</button><p>A missed day waits here. Nothing resets.</p></nav>
+<div class="copy"><div class="k" id="dk"></div><h1 id="dt"></h1><p id="dp"></p><button class="go" id="db" data-go="pose">Begin</button></div><div class="tag" style="right:16px;top:16px">AI-generated concept art: instructor</div></section>
+<section class="view win" id="pose"><div class="plate"></div><div class="disc"></div><div class="floor"></div><div class="tl"><i></i><i></i><i></i></div>
+<nav class="side"><b>Sunfold</b><button data-go="week">This week</button><button aria-current="page">Poses</button><button data-na>Practice log</button></nav>
+<div class="copy"><h1 id="pn"></h1><div class="sk" id="ps"></div><div class="hold"><b id="ph"></b><span>seconds to hold,<br>counted in good form</span></div><h2>What Sunfold watches</h2><ul id="pw"></ul></div>
+<div class="hero" id="hero"><div id="sh"></div></div><div class="film" id="film"></div><div class="tag" style="right:16px;top:16px">AI-generated concept art. Draft pose, awaiting a yoga teacher</div></section>
+<section class="view win" id="done"><div class="tl"><i></i><i></i><i></i></div><svg class="scene" viewBox="0 0 1240 790" data-fig="meditate" data-t=".93" data-cam="820"></svg>
+<div class="copy" style="left:84px"><h1>Day three, finished</h1><p>You practised for 18 minutes. Balance is next, whenever you are ready.</p><button class="go" data-go="week">Back to the week</button></div><div class="tag" style="right:16px;top:16px">AI-generated concept art: instructor</div></section>
+<section class="view" id="phone"><div class="phones">
+<div class="ph"><div class="st"><span>9:41</span></div><svg class="scene" viewBox="0 70 365 790" data-fig="welcome" data-t=".06" data-cam="880" data-x="182" data-h="400"></svg><div class="in" style="top:64px"><h1>Come as you are</h1><p>Ten quiet minutes is enough.</p></div><div class="in" style="bottom:34px"><button class="go" data-na>Start</button></div><div class="tag" style="right:20px;top:15px;z-index:7">AI concept art</div></div>
+<div class="ph"><div class="st"><span>9:41</span></div><svg class="scene" viewBox="0 70 365 790" data-cam="868" data-week="1"></svg><div class="in" style="top:64px"><h1 class="dt2"></h1><p class="dp2"></p></div><div class="in" style="bottom:34px"><button class="go" data-na>Begin</button></div></div>
+<div class="ph" style="background:linear-gradient(#DCE3D1 0 47%,#A9BB92 47%)"><div class="st"><span>9:41</span></div><div style="position:absolute;left:32px;top:84px;width:276px;height:276px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFF3D0,#F7D58F 70%,#EFBE70)"></div><div style="position:absolute;left:36px;top:385px;width:284px;height:22px;border-radius:50%;background:radial-gradient(closest-side,#22372AB0,#22372A00)"></div><img src="{{web}}pose-downward-dog.webp" alt="Instructor in Downward Dog, side view" style="position:absolute;left:24px;top:199px;width:292px"><div class="sheet"><h1>Downward Dog</h1><p>Hold for 30 seconds. Turn side on to your phone, far enough back to show your hands and feet.</p><button class="go" data-na>I'm in place</button></div><div class="tag" style="right:20px;top:15px">AI concept art, draft pose</div></div>
+<div class="ph"><div class="st"><span>9:41</span></div><svg class="scene" viewBox="0 70 365 790" data-fig="meditate" data-t=".95" data-cam="1190" data-x="182" data-h="330"></svg><div class="in" style="top:64px"><h1>Day three, finished</h1><p>18 minutes of practice.</p></div><div class="in" style="bottom:34px"><button class="go" data-na>Done</button></div><div class="tag" style="right:20px;top:15px">AI concept art</div></div>
+</div></section></main>
+<script>{{landscape}}</script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],q=new URLSearchParams(location.search),L=Landscape,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const WEB='{{web}}',SIZE={welcome:[672,1962,.36],meditate:[1299,1958,.655]};
+const days=[['Arrive','Breathing and Mountain, 10 minutes'],['Ground','Standing poses, 14 minutes'],['Strength','Warrior Two and Downward Dog, 18 minutes'],['Balance','Tree and slow transitions, 15 minutes'],['Rest','Nothing to do today'],['Open','Bridge and gentle backbends, 16 minutes'],['Whole','Everything together, 22 minutes']],today=2;
+// key: scene state. cam = world offset, t = time of day
+function figure(n,x,y,h){const [w0,h0,cut]=SIZE[n],w=h*w0/h0,c=(cut*100)+'%',i=k=>`<image href="${WEB}${n}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" ${k?`class="breathe" style="clip-path:inset(0 0 ${100-cut*100}% 0);transform-box:fill-box;transform-origin:50% ${c}"`:`style="clip-path:inset(${c} 0 0 0)"`}/>`;
+ return `<g class="person"><ellipse cx="${x+(n=='meditate'?22:16)}" cy="${y-4}" rx="${w*(n=='meditate'?.56:.8)}" ry="${n=='meditate'?15:11}" fill="var(--nearS)" opacity=".6"/>${i(0)}${i(1)}</g>`}
+const scenes=$$('svg.scene').map((el,i)=>{const p='s'+i,d=el.dataset,vw=el.viewBox.baseVal.width,o={el,vw,fixedT:d.t?+d.t:null,fixedC:d.cam?+d.cam:null,week:el.closest('#week')||d.week};
+ const fx=d.x?+d.x+ +d.cam:o.fixedC!=null?o.fixedC+890:L.STOPS[today]+96,fh=+d.h||(d.fig=='meditate'?430:470);
+ el.innerHTML=L.defs(p)+L.layers(p).map(([n,k,s])=>`<g data-k="${k}" data-n="${n}">${s}${n=='path'?(d.fig?figure(d.fig,fx,L.py(fx)+(o.week?-8:22),fh):''):''}</g>`).join('')+`<g data-k="1">${o.week?L.STOPS.map((x,j)=>`<g class="stop" data-d="${j}" ${d.week?'':'tabindex="0" role="button"'} aria-label="Day ${j+1}, ${days[j][0]}"><rect x="${x-60}" y="${L.py(x)-36}" width="120" height="84" fill="transparent"/><ellipse cx="${x}" cy="${L.py(x)+5}" rx="31" ry="18" fill="var(--nearS)" opacity=".55"/><ellipse class="pad" cx="${x}" cy="${L.py(x)}" rx="30" ry="17"/><text x="${x}" y="${L.py(x)+6}">${j+1}</text><text class="nm" x="${x}" y="${L.py(x)+40}">${days[j][0]}</text></g>`).join(''):''}</g><rect width="${vw}" height="870" filter="url(#${p}grain)" opacity=".2" pointer-events="none"/>`;
+ o.ls=[...el.querySelectorAll(':scope>[data-k]')].map(e=>[e,+e.dataset.k]);o.sun=el.querySelector('.sun');o.walk=el.querySelector('.walked');o.person=el.querySelector('.person');return o});
+let T=.3,cam=0,walk=today,mx=0;
+function draw(){for(const o of scenes){if(!o.el.closest('.view').classList.contains('on'))continue;const t=o.fixedT??T,c=o.fixedC??cam;const C=L.colours(t);for(const k in C)o.el.style.setProperty('--'+k,C[k]);
+ o.ls.forEach(([e,k])=>e.setAttribute('transform',`translate(${(-c*k-mx*k*9).toFixed(2)} ${k>1&&o.vw<600?72:0})`));
+ const wide=o.vw>600,sx=wide?660+t*380:70+t*220;o.sun.setAttribute('transform',`translate(${sx} ${wide?150+Math.pow(Math.abs(t-.45)*2,2)*150:330+Math.pow(Math.abs(t-.45)*2,2)*40})`);
+ if(o.person)o.person.style.filter=`brightness(${(1.02-Math.max(0,t-.5)*.26).toFixed(3)}) sepia(${(Math.max(0,t-.5)*.3).toFixed(3)})`;
+ if(o.week){const x=walk<0?120:L.STOPS[0]+walk*360;o.walk.setAttribute('stroke-dasharray',`${Math.max(0,(x-120)/2680*100)} 200`);o.el.querySelectorAll('.pad').forEach((e,i)=>e.setAttribute('fill',i<walk-.05?'#F2B04E':i<=walk+.05?'#FFF6DD':'#C9D2AE'))}else o.walk.setAttribute('stroke-dasharray','0 200')}}
+let raf=0;function to(t,c,w,ms,then){cancelAnimationFrame(raf);const a=[T,cam,walk],s=performance.now();if(calm.matches||still||!ms){T=t;cam=c;walk=w;sync();draw();then&&then();return}
+ (function f(n){const u=Math.min(1,Math.max(0,(n-s)/ms)),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;T=a[0]+(t-a[0])*e;cam=a[1]+(c-a[1])*e;walk=a[2]+(w-a[2])*e;sync();draw();u<1?raf=requestAnimationFrame(f):then&&then()})(s)}
+const sync=()=>{$('#time').value=T},camFor=i=>Math.max(0,Math.min(L.W-1240,L.STOPS[i]-770));
+function label(i){$('#dk').textContent=`Building strength, day ${i+1} of 7`;$('#dt').textContent=days[i][0];$('#dp').textContent=days[i][1]+(i==today?'. Ready when you are.':'.');$('#db').style.visibility=i==4?'hidden':'visible';$('#db').textContent=i==today?'Begin':i<today?'Practise again':'Look ahead';$$('.dt2').forEach(e=>e.textContent=days[today][0]);$$('.dp2').forEach(e=>e.textContent=days[today][1]+'.')}
+function day(i,ms=1100){label(i);to(.12+i*.13,camFor(i),today,ms)}
+$$('#week .stop').forEach(e=>{e.onclick=()=>day(+e.dataset.d);e.onkeydown=k=>{if(k.key=='Enter'||k.key==' '){k.preventDefault();day(+e.dataset.d)}}});
+$('#play').onclick=()=>{show('week');label(0);to(0,0,0,0,()=>{let i=0;(function n(){if(++i>6){setTimeout(()=>day(today,1800),900);return}label(i);to(i/6,camFor(i),i,calm.matches||still?0:1500,()=>setTimeout(n,calm.matches||still?700:250))})()})};
+$('#time').oninput=e=>{cancelAnimationFrame(raf);T=+e.target.value;draw()};
+let still=q.has('still');function motion(){document.body.classList.toggle('still',still);$$('#mo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m=='0')==still));if(still){mx=0;draw()}}$$('#mo button').forEach(b=>b.onclick=()=>{still=b.dataset.m=='0';motion()});
+let mt=0,mr=0;$('#stage').onpointermove=e=>{if(still||calm.matches||e.pointerType=='touch')return;mt=e.clientX/innerWidth*2-1;if(!mr)mr=requestAnimationFrame(function g(){mx+=(mt-mx)*.07;draw();mr=Math.abs(mt-mx)>.004?requestAnimationFrame(g):0})};
+const P={mountain:['Mountain','Tadasana',30,[['Legs','straight'],['Shoulders','level']],.30,500,[[0,.95]]],tree:['Tree','Vrksasana',20,[['Standing leg','straight'],['Raised foot','knee height or above'],['Arms','overhead']],.16,520,[[.09,.5]]],'warrior-two':['Warrior Two','Virabhadrasana II',20,[['Front knee','bent'],['Back leg','straight'],['Arms','level']],.92,480,[[-.4,.22],[.36,.26],[0,1.1]]],'downward-dog':['Downward Dog','Adho Mukha Svanasana',30,[['Arms and back','one line'],['Legs','straight'],['Hips','lifted']],.95,400,[[-.4,.26],[.39,.28],[0,1.15]]],bridge:['Bridge','Setu Bandhasana',25,[['Hips','lifted'],['Knees','bent'],['Shins','upright']],.95,240,[[-.4,.24],[.2,.7],[0,1.1]]]};
+for(const k in P){$('#hero').insertAdjacentHTML('beforeend',`<img data-p="${k}" src="${WEB}pose-${k}.webp" alt="Instructor in ${P[k][0]}" style="height:${P[k][5]}px">`);$('#film').insertAdjacentHTML('beforeend',`<button data-p="${k}"><img src="${WEB}pose-${k}.webp" alt="">${P[k][0]}</button>`)}
+function pose(k){const p=P[k];$('#pn').textContent=p[0];$('#ps').textContent=p[1];$('#ph').textContent=p[2];$('#pw').innerHTML=p[3].map(a=>`<li><span>${a[0]}</span><b>${a[1]}</b></li>`).join('');$$('#hero img').forEach(e=>{e.classList.toggle('on',e.dataset.p==k);e.setAttribute('aria-hidden',e.dataset.p!=k)});$$('#film button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p==k));const im=$(`#hero [data-p="${k}"]`),f=()=>{const w=im.offsetWidth;$('#sh').innerHTML=p[6].map(([c,n],i)=>`<div class="sh" style="left:${c*w}px;width:${n*w}px;height:${i==2?46:24}px;opacity:${i==2?.5:.95}"></div>`).join('')};im.complete&&im.naturalWidth?f():im.onload=f}
+$$('#film button').forEach(b=>b.onclick=()=>pose(b.dataset.p));
+function show(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==v));$$('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));fit();draw();if(v=='pose')pose(($('#film [aria-pressed=true]')||{dataset:{p:q.get('p')||'downward-dog'}}).dataset.p)}
+function fit(){const s=$('#stage'),e=$('.view.on'),w=e.offsetWidth,h=e.offsetHeight,k=Math.min(1.25,(s.clientWidth-44)/w,(s.clientHeight-44)/h);e.style.transform=`scale(${k}) translate(-50%,-50%)`}
+$$('#views button').forEach(b=>b.onclick=()=>show(b.dataset.v));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$$('[data-na]').forEach(b=>{b.title='Not in this prototype';b.setAttribute('aria-disabled','true')});
+addEventListener('resize',fit);cam=camFor(today);T=q.has('t')?+q.get('t'):.38;label(today);sync();motion();show(q.get('v')||'week');
+</script></body></html>

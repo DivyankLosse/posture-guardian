@@ -96,6 +96,11 @@ class DecisionEngine:
                     state.grace_deadline += gap
             self.paused_at = None
 
+    def reset(self) -> None:
+        """Resets all deviation timers so sustained drift must restart from zero."""
+        self.states.clear()
+        self.paused_at = None
+
     def get_state(self, deviation_type: str) -> str:
         """
         Returns current status string for a given deviation type — 

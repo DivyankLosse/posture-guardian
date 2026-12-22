@@ -1,0 +1,34 @@
+# xcodegen generate, then open Sunfold.xcodeproj. Running on a real iPhone needs your own team under Signing.
+name: Sunfold
+options: { bundleIdPrefix: local.sunfold, deploymentTarget: { iOS: "18.0" }, createIntermediateGroups: true }
+settings: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "0.1.0", CURRENT_PROJECT_VERSION: "1", TARGETED_DEVICE_FAMILY: "1" }
+targets:
+  Core:
+    type: framework.static
+    platform: iOS
+    sources: [../Sources/Core/Look.swift, ../Sources/Core/Tokens.swift, PhoneCore.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: local.sunfold.core }
+  Sunfold:
+    type: application
+    platform: iOS
+    dependencies: [{ target: Core }]
+    sources:
+      - PhoneApp.swift
+      - Assets.xcassets
+      - { path: ../Sources/Sunfold, includes: [Drawings.swift, Landscape.swift, Model.swift, Parts.swift, Profile.swift, GettingStarted.swift] }
+    preBuildScripts:
+      - name: Copy pictures and poses
+        basedOnDependencyAnalysis: false
+        script: |
+          out="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"; mkdir -p "$out"; apps="$SRCROOT/../.."
+          cp "$apps"/apple/Resources/Sunfold/*.webp "$apps"/apple/Resources/Sunfold/sky.json "$apps"/design/library.json "$apps"/design/onboarding.json "$out/"
+          for n in welcome-v2 seated-v2 $(sed -n 's/.*"\(pose-[^"]*\)".*/\1/p' "$apps"/apple/Sources/Sunfold/Drawings.swift); do cp "$apps/../docs/design/instructor/web/$n.webp" "$out/concept-$n.webp"; done
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.sunfold.phone
+      GENERATE_INFOPLIST_FILE: YES
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      INFOPLIST_KEY_CFBundleDisplayName: Sunfold
