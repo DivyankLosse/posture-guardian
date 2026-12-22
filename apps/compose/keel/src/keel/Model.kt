@@ -133,6 +133,8 @@ class Model(private val notify: (String, String) -> Unit) {
                 lastState += gap
                 if (gap > 60_000 && (phase == Phase.Watching || phase == Phase.Calibrating)) togglePause()
             }
+            "slept" -> if (phase == Phase.Watching || phase == Phase.Calibrating) togglePause()
+                else if (phase == Phase.Starting) { opening = null; camera(false); phase = Phase.NoCamera }
             "reminder" -> Part.entries.find { it.id == message["check"]!!.jsonPrimitive.content }?.let { if (phase == Phase.Watching && remindersOn) notify(it.word, it.advice) }
             "summary" -> { session = json.decodeFromJsonElement(message["session"]!!); engine?.send("history") }
             "history" -> {

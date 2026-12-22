@@ -31,7 +31,7 @@ Name, email and answers stay on the device and are left out of phone and compute
 MediaPipe's builds send usage statistics to Google and offer no setting to stop it (google-ai-edge/mediapipe issue 6291). Google says no pictures are sent. `engine/offline.py` now closes the network for the helper process before MediaPipe starts. On the Mac, macOS confirms that the packaged helpers of both apps are denied network use while the pose model is loaded. The Windows version of the block has not run on Windows yet. Mac builds from before 20 December do not have it. A phone port must solve this too.
 
 ## Camera safety
-An independent review before release found that Sunfold for Windows could keep the camera on after its switch was turned off while the camera was opening. Fixed on 22 December, with a test that fails on the old code. Also fixed: turning off no longer waits for the pose model, the camera goes off at once if the app dies, and sleep pauses both apps until the person resumes. `apps/engine/acceptance/check_camera.py` (11 checks) and `apps/compose/sunfold/test/CameraTest.kt` (4 tests) guard this and run on every pull request.
+An independent review before release found that Sunfold for Windows could keep the camera on after its switch was turned off while the camera was opening. Fixed on 22 December, with a test that fails on the old code. Also fixed: turning off no longer waits for the pose model, the camera goes off at once if the app dies, and sleep pauses both apps until the person resumes. `apps/engine/acceptance/check_camera.py` (14 checks) and `apps/compose/sunfold/test/CameraTest.kt` (5 tests) guard this and run on every pull request.
 
 ## Mocked features
 None in the app code. During tests, drawn pictures replace the camera, and the window says so.
@@ -48,7 +48,7 @@ None in the app code. During tests, drawn pictures replace the camera, and the w
 Run in the real `.app` files with the packaged engine and the real pose model, using drawn pictures:
 - Keel: calibrate, level, lean both ways, two reminders at 30 seconds, pause and resume, recalibrate, empty chair, lost camera signal, failed calibration and retry, end, start again, history, widget open and close, engine killed and shown as stopped.
 - Sunfold: find the person, countdown, hold, person leaves, pause and resume with time kept, correction, skip, finish, day saved and shown after relaunch, pose without a drawing, engine killed and restarted, camera-free hold.
-- Python suite: 337 passed. Desk engine checks: 18 of 18. Camera checks: 11 of 11. Camera switch tests: 4 of 4.
+- Python suite: 337 passed. Desk engine checks: 18 of 18. Camera checks: 14 of 14. Camera switch tests: 5 of 5.
 - Rebuilt Mac apps of 20 December: Sunfold hold with pose checks; camera-free hold, rest day, finished week, log; Keel calibration and live monitoring. The full Mac list above was run on the earlier build.
 - Windows screens run on this Mac with the real engine. The installers were built here; every program file they need is present.
 - Android screens run on this Mac in phone sizes. The APK builds and contains all pictures. 
@@ -68,6 +68,7 @@ Run in the real `.app` files with the packaged engine and the real pose model, u
 | First start after a build | not measured | 21 s, probably the macOS check of new files |
 
 ## Known defects
+- On Windows, a camera that stalls again and again can bring Keel's reminder a few seconds early, because the first 2 seconds of each stall still count towards the 30. Saved session times are not affected.
 - Ending a Keel session and starting a new one at once can freeze the Windows app for up to about 4 seconds.
 - Two checks past their limit together count as two reminders.
 - Height is shown as "Usual" or "Low". The engine's figure is in points of shoulder width, not a share of your height.

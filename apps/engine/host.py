@@ -392,7 +392,7 @@ class Camera:
             device.release()
 
 
-SLEPT = 60      # seconds without a picture. A missing camera still reports several times a second.
+SLEPT = 60      # seconds without any message while the camera is on. A missing camera still reports every few seconds.
 
 
 def serve_camera(app, stream):
@@ -401,7 +401,7 @@ def serve_camera(app, stream):
     wall, ticks = time.time(), time.monotonic()
     clock = lambda: wall + time.monotonic() - ticks  # noqa: E731
     camera, preview, live = Camera(inbox), False, False
-    last = 0.0      # when the newest picture was handled
+    last = 0.0      # when the newest message had been handled, so a slow model load is not taken for sleep
 
     # The camera is switched here, not below: loading the pose model can keep the main thread busy for seconds,
     # and "off", or the app going away, must not wait for that.
@@ -427,8 +427,16 @@ def serve_camera(app, stream):
     try:
         while (message := inbox.get())["cmd"] != "quit":
             name = message["cmd"]
+            if live and clock() - last > SLEPT:      # that was not practice or sitting time, and the camera stays off
+                if name != "camera":      # already switched as this message asks
+                    camera.off()
+                live = False
+                handle(app, {"cmd": "pause"}, last)
+                send("slept")
+                if name == "pause":
+                    continue
             if name == "camera":
-                live, preview, last = bool(message["on"]), bool(message.get("preview")), clock()
+                live, preview = bool(message["on"]), bool(message.get("preview"))
             elif name == "camera_state":
                 if live:
                     send("camera", ok=message["ok"])
@@ -436,12 +444,6 @@ def serve_camera(app, stream):
                 picture = camera.take()
                 if not live or not camera.running:
                     continue
-                if clock() - last > SLEPT:      # the computer slept: that was not practice or sitting time, and the camera stays off
-                    camera.off()
-                    live = False
-                    handle(app, {"cmd": "pause"}, last)
-                    continue
-                last = clock()
                 if preview and picture is not None:
                     import cv2
                     small = cv2.resize(picture, None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
@@ -450,6 +452,7 @@ def serve_camera(app, stream):
                 handle(app, {"cmd": "frame"}, clock(), picture)
             else:
                 handle(app, message, clock())
+            last = clock()
     finally:
         camera.off()
         app.close(clock())

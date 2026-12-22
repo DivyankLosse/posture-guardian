@@ -154,10 +154,35 @@ pipe.say(ON)
 until(lambda: app.frames > 3, 2)
 slept = 8 * 3600.0
 check("after sleep the camera goes off", until(lambda: Device.held == 0, 1))
+check("the app is told", any(t == "slept" for t, _ in sent))
 check("time asleep is not counted", app.paused is not None and app.paused - app.last < 1)
 seen = app.frames
 pipe.say(ON)
 check("and it works again when asked", until(lambda: app.frames > seen + 3, 2))
+pipe.end()
+thread.join(1)
+
+app, pipe, thread = session()
+pipe.say({**ON, "rate": 1})
+until(lambda: app.frames > 0, 2)
+slept += 8 * 3600.0
+pipe.say({"cmd": "pause"})
+until(lambda: app.paused is not None, 2)
+time.sleep(0.1)
+check("nor when the app's own pause comes first", app.paused - app.last < 2)
+pipe.end()
+thread.join(1)
+
+sent.clear()
+host.SLEPT = LOAD * 0.7
+app, pipe, thread = session()
+pipe.say(ON)
+until(lambda: app.frames > 0, 2)
+pipe.say(POSE)
+app.loading.wait(2)
+time.sleep(LOAD)
+seen = app.frames
+check("a slow model load is not taken for sleep", until(lambda: app.frames > seen + 3, 2) and Device.held == 1 and not any(t == "slept" for t, _ in sent))
 pipe.end()
 thread.join(1)
 

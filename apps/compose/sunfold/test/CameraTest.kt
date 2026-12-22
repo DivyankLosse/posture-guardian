@@ -61,6 +61,12 @@ class CameraTest {
         assertFalse(on); assertEquals(Stage.Off, model.stage)
     }
 
+    @Test fun sleepPausesUntilResumed() {
+        opened(); answer("slept", JsonObject(emptyMap()))
+        assertEquals(Stage.Paused, model.stage); assertFalse(on)
+        model.togglePause(); opened(); assertTrue(on)
+    }
+
     @Test fun pauseResumeAndEnd() {
         opened(); assertEquals(Stage.Ready, model.stage)
         model.togglePause(); assertFalse(on)

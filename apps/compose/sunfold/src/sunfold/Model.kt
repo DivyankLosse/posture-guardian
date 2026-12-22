@@ -171,15 +171,18 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
 
     private fun close() { camera(false); awake(false); speaker.stop() }
 
+    /** Time asleep is not practice, and the camera never comes back on by itself. */
+    private fun pauseForSleep() {
+        if (stage == Stage.Between) open(index + 1)
+        if (stage != Stage.Paused) togglePause()
+        if (opening) camera(false)
+    }
+
     /** Called ten times a second while practising. */
     fun tick() {
         val t = now(); val gap = t - lastTick; val step = min(gap, 0.5)
         lastTick = t
-        if (gap > 60) {      // the device slept
-            if (stage == Stage.Between) open(index + 1)
-            if (stage != Stage.Paused) togglePause()
-            return
-        }
+        if (gap > 60) { pauseForSleep(); return }
         when (stage) {
             Stage.Countdown -> {
                 val left = ceil(countEnds - t).toInt()
@@ -252,6 +255,7 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
                 opening = false
                 if (message["ok"]!!.jsonPrimitive.boolean) go() else { camera(false); trouble = Trouble.NoCamera }
             }
+            "slept" -> if (practising) pauseForSleep()
             "preview" -> if (cameraOn) { preview = Art.decode(Base64.getDecoder().decode(message["jpg"]!!.jsonPrimitive.content)); aspect = message["aspect"]!!.jsonPrimitive.float }
             "practice" -> if (cameraOn && stage != Stage.Between) json.decodeFromJsonElement<Practice>(message).let { live = it; follow(it) }
         }
