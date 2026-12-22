@@ -50,7 +50,7 @@ tree_pose:
       points: ["right_ankle", "left_knee"]
       comparison: "above_or_equal"
       tolerance_pct: 0.15
-      feedback_if_fail: "Lift your raised foot higher, at least to knee level."
+      feedback_if_fail: "Place your raised foot on your inner thigh, above the knee, never on the knee itself."
     - name: "arms_raised"
       label: "Arms"
       check_type: "angle"
