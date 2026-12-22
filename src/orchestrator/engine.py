@@ -48,6 +48,11 @@ class EngineState:
     STOPPED = "STOPPED"              # cleanly shut down
 
 
+# Sustained tracking loss shorter than this keeps the drift timer (shifting it
+# forward so lost time is not counted); loss >= this resets the 30 s window.
+TRACKING_LOSS_RESET_GRACE_SECONDS = 2.0
+
+
 class PostureGuardianEngine:
     def __init__(self, config_path: str, model_path: str, session_output_path: str,
                  camera_capture: Optional[CameraCapture] = None,
@@ -93,6 +98,7 @@ class PostureGuardianEngine:
 
         self._baseline = None
         self._was_tracking_lost = False
+        self._tracking_lost_since: Optional[float] = None
         self._consecutive_camera_failures = 0
         self._pre_pause_state: Optional[str] = None
         self._paused_at: Optional[float] = None
@@ -270,6 +276,7 @@ class PostureGuardianEngine:
         self._consecutive_camera_failures = 0
         self._calibration_failure_counts = {}
         self._calibration_failed_reason = None
+        self._tracking_lost_since = None
         self._state = EngineState.CALIBRATING
 
     def retry_calibration(self) -> None:
@@ -295,6 +302,7 @@ class PostureGuardianEngine:
         if self._state == EngineState.RUNNING:
             self._decision_engine.reset()
             self._session_recorder.pause(timestamp)
+            self._tracking_lost_since = None
 
         self._state = EngineState.PAUSED
         snapshot = self._build_snapshot(timestamp, tracking="not_tracking")
@@ -428,10 +436,7 @@ class PostureGuardianEngine:
             frame = self._camera.read_frame()
             if frame is None:
                 self._consecutive_camera_failures += 1
-                self._decision_engine.handle_tracking_lost(timestamp)
-                self._decision_engine.reset()
-                self._session_recorder.handle_tracking_lost(timestamp)
-                self._was_tracking_lost = True
+                self._handle_running_tracking_loss(timestamp)
                 snapshot = self._build_snapshot(timestamp, tracking="camera_error")
                 self._emit_snapshot(snapshot)
                 if self._consecutive_camera_failures >= 30:
@@ -446,10 +451,7 @@ class PostureGuardianEngine:
             self._consecutive_camera_failures = 0
             extraction = self._extract_with_status(frame)
             if extraction.pts is None:
-                self._decision_engine.handle_tracking_lost(timestamp)
-                self._decision_engine.reset()
-                self._session_recorder.handle_tracking_lost(timestamp)
-                self._was_tracking_lost = True
+                self._handle_running_tracking_loss(timestamp)
                 snapshot = self._build_snapshot(
                     timestamp, tracking=extraction.status, visibilities=extraction.visibilities
                 )
@@ -458,9 +460,16 @@ class PostureGuardianEngine:
 
             # Valid landmarks
             if self._was_tracking_lost:
-                self._decision_engine.resume_tracking(timestamp)
+                if (
+                    self._tracking_lost_since is not None
+                    and timestamp - self._tracking_lost_since >= TRACKING_LOSS_RESET_GRACE_SECONDS
+                ):
+                    self._decision_engine.reset()
+                else:
+                    self._decision_engine.resume_tracking(timestamp)
                 self._session_recorder.resume_tracking(timestamp)
                 self._was_tracking_lost = False
+                self._tracking_lost_since = None
 
             aspect_ratio = 1.0
             if hasattr(frame, "shape") and len(frame.shape) >= 2 and frame.shape[0] > 0 and frame.shape[1] > 0:
@@ -528,7 +537,18 @@ class PostureGuardianEngine:
         self._consecutive_camera_failures = 0
         self._calibration_failure_counts = {}
         self._calibration_failed_reason = None
+        self._tracking_lost_since = None
         self._state = EngineState.CALIBRATING
+
+    def _handle_running_tracking_loss(self, timestamp: float) -> None:
+        """Freeze timers on tracking loss; only reset the drift window after the grace period."""
+        if self._tracking_lost_since is None:
+            self._tracking_lost_since = timestamp
+        self._decision_engine.handle_tracking_lost(timestamp)
+        if timestamp - self._tracking_lost_since >= TRACKING_LOSS_RESET_GRACE_SECONDS:
+            self._decision_engine.reset()
+        self._session_recorder.handle_tracking_lost(timestamp)
+        self._was_tracking_lost = True
 
     def stop(self, timestamp: Optional[float] = None) -> None:
         """

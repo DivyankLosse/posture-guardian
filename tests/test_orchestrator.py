@@ -660,6 +660,118 @@ def test_get_session_summary_returns_running_summary(engine_setup, perfect_pts):
     assert summary == engine._session_recorder.get_summary(5.0)
     assert summary["tracked_seconds"] == pytest.approx(3.0)
 
+
+def test_single_dropped_frame_every_20s_during_constant_tilt_still_alerts(tmp_path, perfect_pts):
+    """One lost frame every 20 s during a 10 min constant shoulder tilt must still alert,
+    and lost time must not count as deviation time."""
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text('''
+camera_index: 0
+target_fps: 15
+calibration_window_seconds: 1.0
+calibration_min_samples: 2
+alert_duration_seconds: 30.0
+grace_period_seconds: 2.0
+''')
+    camera = MockCamera()
+    extractor = MockExtractor()
+    engine = PostureGuardianEngine(
+        config_path=str(config_path),
+        model_path="dummy.task",
+        session_output_path=str(tmp_path / "session.json"),
+        camera_capture=camera,
+        pose_extractor=extractor,
+    )
+    alerts = []
+    engine.register_alert_callback(alerts.append)
+
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    bad_pts = dict(perfect_pts)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
+
+    # Simulate 10 min (600 s) at 1 s steps with one dropped frame every 20 s (1 s gap)
+    t = 2.0
+    dropped_seconds = 0.0
+    while t < 602.0:
+        if int(t - 2.0) > 0 and int(t - 2.0) % 20 == 0:
+            extractor.pts_to_return = None
+            engine.process_frame(t)
+            dropped_seconds += 1.0
+        else:
+            extractor.pts_to_return = bad_pts
+            engine.process_frame(t)
+        t += 1.0
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(602.0)
+
+    assert len(alerts) == 1
+    summary = engine.get_session_summary()
+    assert summary["untracked_seconds"] == pytest.approx(dropped_seconds)
+    assert summary["deviations"]["shoulder_tilt"]["flagged_seconds"] == pytest.approx(600.0 - 2.0 * dropped_seconds)
+
+
+def test_tracking_loss_longer_than_grace_period_restarts_window_and_excludes_lost_time(tmp_path, perfect_pts):
+    """A tracking loss >= TRACKING_LOSS_RESET_GRACE_SECONDS restarts the 30 s window,
+    and lost time is not counted as deviation time."""
+    from src.orchestrator.engine import TRACKING_LOSS_RESET_GRACE_SECONDS
+
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text('''
+calibration_window_seconds: 1.0
+calibration_min_samples: 2
+alert_duration_seconds: 30.0
+grace_period_seconds: 2.0
+''')
+    camera = MockCamera()
+    extractor = MockExtractor()
+    engine = PostureGuardianEngine(
+        config_path=str(config_path),
+        model_path="dummy.task",
+        session_output_path=str(tmp_path / "session.json"),
+        camera_capture=camera,
+        pose_extractor=extractor,
+    )
+    alerts = []
+    engine.register_alert_callback(alerts.append)
+
+    extractor.pts_to_return = perfect_pts
+    engine.start_calibration()
+    engine.process_frame(0.0)
+    engine.process_frame(1.1)
+
+    bad_pts = dict(perfect_pts)
+    bad_pts["right_shoulder"] = (0.7, 0.8)
+    extractor.pts_to_return = bad_pts
+
+    # 20 s of tilt
+    engine.process_frame(2.0)
+    engine.process_frame(22.0)
+    assert alerts == []
+
+    # Loss longer than grace period (e.g. grace + 1.0 s)
+    extractor.pts_to_return = None
+    engine.process_frame(22.0)
+    loss_duration = TRACKING_LOSS_RESET_GRACE_SECONDS + 1.0
+    t_recover = 22.0 + loss_duration
+    extractor.pts_to_return = bad_pts
+    engine.process_frame(t_recover)
+
+    # 15 s after recovery (total 35 s of tilt, but window restarted) -> no alert yet
+    engine.process_frame(t_recover + 15.0)
+    assert alerts == []
+
+    # Full 30 s after recovery -> alert fires
+    engine.process_frame(t_recover + 30.1)
+    assert len(alerts) == 1
+
+    summary = engine.get_session_summary()
+    assert summary["untracked_seconds"] == pytest.approx(loss_duration)
+    assert summary["deviations"]["shoulder_tilt"]["flagged_seconds"] == pytest.approx(20.0 + 30.1)
+
 def test_calibrating_camera_unresponsive(engine_setup):
     """Test 11: 30 consecutive camera failures during CALIBRATING returns camera_unresponsive error."""
     engine, camera, _, _ = engine_setup
