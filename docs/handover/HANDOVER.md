@@ -17,7 +17,7 @@ Neither app needs an account or the internet. Camera pictures are used in memory
 - [What was tested, and what was not](TESTING.md)
 - [Releases and maintenance](MAINTENANCE.md)
 - [Screens of both apps](../design/app-screens)
-- Website: a local preview. It goes online only after approval.
+- Website: https://divyanklosse.github.io/posture-guardian/. Source in `site/`; how to publish it is in `site/README.md`.
 
 ## Features
 **Keel:** learns your position, live view with four measurements, one quiet reminder after 30 seconds, small floating dial, pause, session summary, history, light and dark.
@@ -40,4 +40,3 @@ Neither app needs an account or the internet. Camera pictures are used in memory
 | Permanent Android signing key | Without it, later versions cannot update this one |
 | Final names | They are built into the apps, so changing them later is harder |
 | Licence for the source code | The repository is public but has no licence |
-| Putting the website online | Needs approval and a web address |

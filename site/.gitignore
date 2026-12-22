@@ -1,0 +1,10 @@
+.qa-shots/
+dist/
+dist-live/
+node_modules/
+research/shots/
+# Kept on the owner's computer: picture originals, design notes and the study of other sites
+assets-src/
+research/
+.design/
+.impeccable/

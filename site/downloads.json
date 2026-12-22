@@ -1,0 +1,121 @@
+{
+  "channel": "pre-release",
+  "releaseUrl": "https://github.com/DivyankLosse/posture-guardian/releases/tag/native-v0.1.0",
+  "checksumsUrl": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/SHA256SUMS.txt",
+  "products": {
+    "keel": {
+      "name": "Keel",
+      "platforms": {
+        "macos": {
+          "label": "macOS",
+          "file": {
+            "name": "Keel.dmg",
+            "version": "0.1.0",
+            "sizeBytes": 94122355,
+            "date": "2026-12-22",
+            "sha256": "c975c9c336ea70c74bd315dca9c8573af569dcd2626aeb81d14fe914a6eaed62",
+            "url": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Keel.dmg",
+            "format": "DMG",
+            "minimumOS": "macOS 15",
+            "architectures": [
+              "arm64"
+            ],
+            "signing": "ad-hoc, not notarised",
+            "tested": "Installed and started on an Apple silicon Mac"
+          }
+        },
+        "windows": {
+          "label": "Windows",
+          "file": {
+            "name": "Keel-Setup.exe",
+            "version": "0.1.0",
+            "sizeBytes": 131442008,
+            "date": "2026-12-22",
+            "sha256": "caf1d787598bf3921eebc805efcbce12d4ffe6ec3b772b28dc8d15441d382b23",
+            "url": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Keel-Setup.exe",
+            "format": "EXE installer",
+            "minimumOS": "Windows 10, 64-bit",
+            "architectures": [
+              "x64"
+            ],
+            "signing": "unsigned",
+            "tested": "Built and checked on a Mac; not yet run on a Windows computer"
+          }
+        }
+      }
+    },
+    "sunfold": {
+      "name": "Sunfold",
+      "platforms": {
+        "macos": {
+          "label": "macOS",
+          "file": {
+            "name": "Sunfold.dmg",
+            "version": "0.1.0",
+            "sizeBytes": 97468561,
+            "date": "2026-12-22",
+            "sha256": "a49ae04fac4806a51ce1e7306a7ecc2af5107baa8a2cc2be515ef02dcbe4c7cb",
+            "url": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold.dmg",
+            "format": "DMG",
+            "minimumOS": "macOS 15",
+            "architectures": [
+              "arm64"
+            ],
+            "signing": "ad-hoc, not notarised",
+            "tested": "Installed and started on an Apple silicon Mac"
+          }
+        },
+        "windows": {
+          "label": "Windows",
+          "file": {
+            "name": "Sunfold-Setup.exe",
+            "version": "0.1.0",
+            "sizeBytes": 134596160,
+            "date": "2026-12-22",
+            "sha256": "666784b2c9f30d9809f4a4792a9165c75e0b821d8011ce75355b4af5b601b595",
+            "url": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold-Setup.exe",
+            "format": "EXE installer",
+            "minimumOS": "Windows 10, 64-bit",
+            "architectures": [
+              "x64"
+            ],
+            "signing": "unsigned",
+            "tested": "Built and checked on a Mac; not yet run on a Windows computer"
+          }
+        },
+        "android": {
+          "label": "Android",
+          "signing": "test-key",
+          "file": {
+            "name": "Sunfold.apk",
+            "version": "0.1.0",
+            "sizeBytes": 4896279,
+            "date": "2026-12-22",
+            "sha256": "ddf7c6285ce7038f6efeace27f22fc3abc907806714d913d0275538d85faee71",
+            "url": "https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold.apk",
+            "format": "APK",
+            "minimumOS": "Android 8",
+            "architectures": [
+              "any"
+            ],
+            "signing": "test key",
+            "tested": "Run on a virtual phone with Android 15; not yet on a real phone"
+          }
+        },
+        "iphone": {
+          "label": "iPhone",
+          "comingSoon": true,
+          "file": {
+            "name": null,
+            "version": null,
+            "sizeBytes": null,
+            "date": null,
+            "sha256": null,
+            "url": null,
+            "architectures": []
+          }
+        }
+      }
+    }
+  }
+}

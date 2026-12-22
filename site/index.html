@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Posture Guardian: Keel and Sunfold, on-device posture and movement</title>
+  <meta name="description" content="Posture Guardian is two calm apps: Keel for desk posture reminders and Sunfold for guided yoga. Everything runs on your device. No video is uploaded, recorded or saved." />
+  <meta name="theme-color" content="#0e0e10" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Posture Guardian: Keel and Sunfold" />
+  <meta property="og:description" content="On-device posture reminders and guided yoga. Camera pictures are not saved or sent." />
+  <meta property="og:image" content="/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script>
+    /* Set the motion layout before first paint; fall back to the still layout if the main script never starts. */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion-on');
+      setTimeout(function () { if (!window.__pgReady) document.documentElement.classList.remove('motion-on'); }, 4000);
+    }
+  </script>
+  <link rel="preload" href="/fonts/keel-regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/media/atmos/keel-horizon.webp" as="image" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav" data-nav data-nav-theme="keel">
+    <a class="brand" href="#top" aria-label="Posture Guardian, back to the top">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><line x1="2" y1="17" x2="26" y2="14" /><circle cx="19" cy="9" r="4" /></svg>
+      <span>Posture Guardian</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#keel">Keel</a></li>
+        <li><a href="#sunfold">Sunfold</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#screens">Screens</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="nav-cta" href="#download">Download</a>
+  </header>
+
+  <main id="main">
+    <!-- 1. Opening: one horizon, two worlds -->
+    <section class="opening" id="top" aria-labelledby="opening-title" data-opening>
+      <div class="opening-stage">
+        <div class="opening-art" aria-hidden="true">
+          <img class="art art-dawn" src="/media/atmos/keel-horizon.webp" alt="" width="1914" height="822" fetchpriority="high" />
+          <img class="art art-sunrise" fetchpriority="low" src="/media/atmos/keel-sunrise.webp" alt="" width="1914" height="822" />
+          <div class="art art-sunfold">
+            <div class="sf-sky"></div>
+            <div class="sf-sun"></div>
+            <img class="sf-layer sf-far" fetchpriority="low" src="/media/landscape/day1-far-hills.webp" alt="" width="1920" height="374" />
+            <img class="sf-layer sf-middle" fetchpriority="low" src="/media/landscape/day1-middle-hills.webp" alt="" width="1920" height="367" />
+            <img class="sf-layer sf-near" fetchpriority="low" src="/media/landscape/day1-near-hills.webp" alt="" width="1920" height="368" />
+            <img class="sf-layer sf-path" fetchpriority="low" src="/media/landscape/day1-path.webp" alt="" width="1920" height="410" />
+          </div>
+          <div class="level" data-level>
+            <span class="level-line"></span>
+            <span class="level-read"><span data-level-value>4.0</span>°</span>
+          </div>
+        </div>
+
+        <div class="opening-frames">
+          <div class="frame frame-1">
+            <p class="kicker">Posture Guardian</p>
+            <h1 id="opening-title">Find your level</h1>
+            <p class="frame-sub">Two quiet apps that work on your own device.</p>
+            <p class="frame-apps"><a href="#keel">Keel <span aria-hidden="true">&rarr;</span></a><a href="#sunfold">Sunfold <span aria-hidden="true">&rarr;</span></a></p>
+          </div>
+          <div class="frame frame-2">
+            <p class="kicker kicker-keel">Keel</p>
+            <p class="frame-line">Keel notices when you lean. It waits thirty seconds before it says so.</p>
+          </div>
+          <div class="frame frame-4">
+            <p class="kicker kicker-sun">Sunfold</p>
+            <p class="frame-line frame-line-last">Your yoga buddy, right on your device</p>
+            <div class="frame-actions">
+              <a class="btn btn-sun" href="#download">Download</a>
+              <a class="btn btn-line" href="#how">How it works</a>
+            </div>
+            <ul class="frame-systems" aria-label="Available for">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Mac</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Windows</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Android</li>
+            </ul>
+          </div>
+        </div>
+        <p class="opening-cue" aria-hidden="true"><span></span>Scroll</p>
+      </div>
+    </section>
+
+    <!-- 2. Problem and approach -->
+    <section class="approach" id="approach" aria-labelledby="approach-title">
+      <div class="wrap approach-inner">
+        <h2 id="approach-title" class="approach-title">Most of a working day happens in one chair</h2>
+        <div class="approach-body">
+          <p>You sit down straight. An hour later one shoulder has dropped and your head has tipped to one side, and nobody noticed, least of all you. Most help for that starts with an account, a score and your data. Posture Guardian asks for none of it. Keel watches for one thing, a lean that holds, and says so once.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Keel -->
+    <section class="app app-keel" id="keel" aria-labelledby="keel-title" data-world="keel">
+      <div class="wrap app-inner">
+        <div class="app-text">
+          <p class="world-tag"><span class="tag-line" aria-hidden="true"></span>Desk posture · macOS and Windows</p>
+          <h2 id="keel-title" class="app-name keel-name">Keel</h2>
+          <p class="app-lede">A level for your sitting. A small floating dial, and a horizon that tilts with your shoulders.</p>
+          <ul class="app-points">
+            <li><strong>It waits.</strong> A lean has to hold for thirty seconds before Keel says anything.</li>
+            <li><strong>Plain words.</strong> &ldquo;One shoulder has dropped. Let them both settle.&rdquo;</li>
+            <li><strong>No guessing.</strong> When the camera cannot see your trunk, Keel says so.</li>
+          </ul>
+          <figure class="keel-dial">
+            <img src="/media/screens/keel-dial.webp" alt="Keel's floating dial: a ring with a horizon line across it and a small sun behind the line." width="184" height="184" loading="lazy" />
+            <figcaption>The real floating dial. It sits over your other windows and tilts when you do.</figcaption>
+          </figure>
+        </div>
+        <figure class="app-shot">
+          <img src="/media/screens/keel-leaning-light.webp" alt="Keel main window: one shoulder has dropped, shoulders 10.3 degrees from even and past the limit, trunk not visible, no reminders yet." width="1240" height="790" loading="lazy" />
+          <figcaption>Real Keel window. Shown with test pictures in place of a camera.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Sunfold -->
+    <section class="app app-sun" id="sunfold" aria-labelledby="sunfold-title" data-world="sunfold">
+      <div class="wrap app-inner">
+        <figure class="app-shot">
+          <img src="/media/screens/sunfold-first-meeting.webp" alt="Sunfold's first screen: Yoga, one steady day at a time, with a Let's get started button and the instructor standing in a dusk landscape." width="1600" height="1019" loading="lazy" />
+          <figcaption>Sunfold&rsquo;s real first screen, running on test pictures.</figcaption>
+        </figure>
+        <div class="app-text">
+          <p class="world-tag world-tag-sun"><span class="tag-sun" aria-hidden="true"></span>Guided yoga · macOS, Windows, Android</p>
+          <h2 id="sunfold-title" class="app-name sunfold-name">Sunfold</h2>
+          <p class="app-lede">When the work stops, the second app opens at dusk: a few questions first, then a week of short practice with one instructor beside you.</p>
+          <ul class="app-points">
+            <li><strong>Seven days, one path.</strong> Find your base, open up, rest, steady legs, ground down, balance, wind down.</li>
+            <li><strong>The sun is the timer.</strong> The ring fills while you hold a pose. With a camera, only good form counts.</li>
+            <li><strong>A missed day waits.</strong> Nothing resets.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. How it works -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title" class="section-title">How it works</h2>
+        <p class="section-lede">Four stations along one line. The last one is the one that matters.</p>
+        <div class="how-line" data-how>
+          <div class="how-track" aria-hidden="true"><span class="how-progress" data-how-progress></span></div>
+          <div class="how-stations" role="tablist" aria-label="How a posture check works">
+            <button role="tab" id="how-tab-0" aria-controls="how-panel" aria-selected="true" tabindex="0"><span class="st-dot"></span><span class="st-n">1</span>Camera</button>
+            <button role="tab" id="how-tab-1" aria-controls="how-panel" aria-selected="false" tabindex="-1"><span class="st-dot"></span><span class="st-n">2</span>Pose landmarks</button>
+            <button role="tab" id="how-tab-2" aria-controls="how-panel" aria-selected="false" tabindex="-1"><span class="st-dot"></span><span class="st-n">3</span>A gentle cue</button>
+            <button role="tab" id="how-tab-3" aria-controls="how-panel" aria-selected="false" tabindex="-1"><span class="st-dot"></span><span class="st-n">4</span>Stays here</button>
+          </div>
+          <div class="how-panel" id="how-panel" role="tabpanel" aria-labelledby="how-tab-0">
+            <div class="how-visual">
+              <div class="crop crop-0" role="img" aria-label="Keel's camera control: camera on, pause."></div>
+              <div class="crop crop-1" role="img" aria-label="Keel's landmark lines across shoulders and head."></div>
+              <div class="crop crop-2" role="img" aria-label="Keel's reminder card: none so far, Keel waits 30 seconds."></div>
+              <div class="wall">
+                <span class="wall-a">Camera</span><span class="wall-arrow" aria-hidden="true"></span><span class="wall-b">Pose engine</span><span class="wall-x" aria-hidden="true"></span><span class="wall-c">Internet</span>
+                <p>On Mac, the engine process has no network. Windows: not yet confirmed.</p>
+              </div>
+            </div>
+            <div class="how-text">
+              <h3 data-how-title>Your camera sees you</h3>
+              <p data-how-body>Keel reads frames from the camera you already use. You can pause it at any moment. Each frame is measured, then discarded.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Screens on the line: Keel's board and screens, then Sunfold's -->
+    <section class="line" id="screens" aria-labelledby="line-title">
+      <div class="line-stage" data-line>
+        <div class="wrap line-head">
+          <h2 id="line-title" class="section-title">Pegged up, screen by screen</h2>
+          <p class="section-lede">Real captures from both apps, in the order you meet them. Test pictures stand in for a live camera.</p>
+        </div>
+        <div class="line-viewport">
+          <ul class="line-track" data-line-track>
+            <li class="line-item line-board line-board-keel">
+              <div class="board">
+                <img src="/media/screens/keel-dial.webp" alt="" width="184" height="184" loading="lazy" />
+                <p class="board-name">Keel</p>
+                <p class="board-sub">Desk posture</p>
+              </div>
+            </li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/keel-camera-off-dark.webp" alt="Keel before the camera starts: Keel watches how you sit and speaks up only when a lean lasts, with a Turn on the camera button." width="1240" height="790" loading="lazy" /><figcaption><strong>Before you start.</strong> The camera stays off until you turn it on</figcaption></figure></li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/keel-leaning-dark.webp" alt="Keel main window in the dark appearance: one shoulder has dropped, shoulders 5.8 degrees from even." width="1240" height="790" loading="lazy" /><figcaption><strong>Leaning.</strong> The same window in its dark appearance</figcaption></figure></li>
+            <li class="line-item line-board line-board-sun">
+              <div class="board">
+                <span class="board-sun" aria-hidden="true"></span>
+                <p class="board-name">Sunfold</p>
+                <p class="board-sub">Guided yoga</p>
+              </div>
+            </li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/sunfold-week.webp" alt="Sunfold week view, day 1 of 7, Find your base." width="1240" height="790" loading="lazy" /><figcaption><strong>This week.</strong> Day 1 of 7 on the path</figcaption></figure></li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/sunfold-pose.webp" alt="Sunfold pose page for Downward Dog: 30 seconds to hold, and what Sunfold watches." width="1240" height="790" loading="lazy" /><figcaption><strong>A pose.</strong> How long to hold, and what Sunfold watches</figcaption></figure></li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/sunfold-hold.webp" alt="Sunfold holding Mountain Pose, 1 of 3, seventeen seconds counted, with the sun ring as the timer." width="1240" height="790" loading="lazy" /><figcaption><strong>Holding.</strong> The ring around the sun fills as you hold</figcaption></figure></li>
+            <li class="line-item"><figure class="line-shot"><img src="/media/screens/sunfold-finish.webp" alt="Sunfold: Day 1, finished." width="1240" height="790" loading="lazy" /><figcaption><strong>Day finished.</strong> What you held, and what comes next</figcaption></figure></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Platforms -->
+    <section class="devices" id="devices" aria-labelledby="devices-title">
+      <div class="wrap">
+        <h2 id="devices-title" class="section-title">At the desk and on the phone</h2>
+        <p class="section-lede">Keel lives on the computer you work at. Sunfold goes where you practise: on the computer, with pose checks by camera, or on an Android phone, guided by time and voice without the camera.</p>
+        <div class="devices-grid">
+          <figure class="device device-desk">
+            <img src="/media/screens/sunfold-week-dark.webp" alt="Sunfold on a Mac: the week in the dark appearance." width="1240" height="790" loading="lazy" />
+            <figcaption><strong>Mac.</strong> Keel and Sunfold, macOS 15 or later on Apple silicon.</figcaption>
+          </figure>
+          <figure class="device device-win">
+            <img src="/media/screens/windows-screens.webp" alt="Sunfold on Windows: the week, the profile and the first question" width="1600" height="1114" loading="lazy" />
+            <figcaption><strong>Windows.</strong> Keel and Sunfold, Windows 10 or 11, 64-bit.</figcaption>
+          </figure>
+          <figure class="device device-phone">
+            <img src="/media/screens/android-week-and-profile.webp" alt="Sunfold on Android, week and profile" width="1215" height="900" loading="lazy" />
+            <figcaption><strong>Android.</strong> Sunfold, Android 8 or later. The phone app uses no camera.</figcaption>
+          </figure>
+          <figure class="device device-iphone">
+            <img src="/media/screens/sunfold-iphone.webp" alt="Sunfold on iPhone" width="1600" height="678" loading="lazy" />
+            <figcaption><strong>iPhone.</strong> Sunfold, in development and not yet available. No camera.</figcaption>
+          </figure>
+        </div>
+        <p class="note">Keel is not available on phones. There is no iPad, Linux or Intel Mac version. <a href="/download.html#install">Full requirements</a>.</p>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-inner">
+        <h2 id="faq-title" class="section-title">Questions</h2>
+        <div class="faq-list">
+          <details><summary>Is this medical advice?</summary><p>No. Posture Guardian does not diagnose or treat anything, and it does not replace a doctor, physiotherapist or teacher. Go at your own pace and stop if anything hurts.</p></details>
+          <details><summary>How accurate are the numbers?</summary><p>The thresholds are estimates from standard form. They have not been tuned across many body types or setups, so Keel shows its measurements for you to judge.</p></details>
+          <details><summary>Why do Windows and Mac warn me?</summary><p>The builds are not yet code-signed, so the system cannot confirm who made them. The <a href="/download.html#install">install steps</a> show how to continue.</p></details>
+          <details><summary>Where do I get help?</summary><p>See the <a href="/support.html">support page</a>, or ask on <a href="https://github.com/DivyankLosse/posture-guardian/issues" rel="noopener">GitHub</a>.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Download center: the last invitation -->
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title" class="section-title">Download</h2>
+        <p class="section-lede">This is a pre-release, <span data-release-version>version 0.1.0</span>. The Mac apps have been installed and run; the Windows apps have not yet run on a real Windows computer. Nothing has been through an app store or a paid signing check.</p>
+        <p class="dl-detect" data-download-detect aria-live="polite"></p>
+        <div class="dl-grid is-pending" data-download-grid>
+          <div class="dl-choose">
+            <p class="dl-label" id="dl-app-label">App</p>
+            <div class="selector" role="group" aria-labelledby="dl-app-label">
+              <button type="button" class="seg seg-keel" aria-pressed="true" data-product="keel">Keel</button>
+              <button type="button" class="seg seg-sun" aria-pressed="false" data-product="sunfold">Sunfold</button>
+            </div>
+            <p class="dl-label" id="dl-os-label">System</p>
+            <div class="selector" role="group" aria-labelledby="dl-os-label" data-platform-selector></div>
+          </div>
+          <div class="download-panel" data-download-panel data-install-href="/download.html#install-" aria-live="polite"></div>
+        </div>
+        <p class="note" data-download-note></p>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><span class="footer-brand">Posture Guardian</span> Keel and Sunfold are working names.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/release-notes.html">Release notes</a></li>
+          <li><a href="/support.html">Support</a></li>
+          <li><a href="/privacy.html">Privacy policy</a></li>
+          <li><a href="/terms.html">Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
