@@ -46,6 +46,8 @@ def write(tag, folder, channel):
                 path = folder / name
                 checksum = digest(path)
                 sums.append(f"{checksum}  {name}")
+                if facts is ANDROID:
+                    entry["signing"] = "test-key"      # the website shows a badge for this
                 entry["file"] = {"name": name, "version": VERSION, "sizeBytes": path.stat().st_size, "date": today, "sha256": checksum,
                                  "url": f"{REPO}/download/{tag}/{name}", **facts}
             products[key]["platforms"][system] = entry
