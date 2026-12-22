@@ -17,6 +17,8 @@ check() {
 
 # The whole suite as one command, per CLAUDE.md.
 check tests "$PYTHON" -m pytest -q common/tests client/tests yoga/tests tests
+check engine "$PYTHON" apps/engine/acceptance/check_engine.py
+check camera "$PYTHON" apps/engine/acceptance/check_camera.py
 check compile "$PYTHON" -m compileall -q align client common poise src yoga
 
 if [ -n "$failed" ]; then

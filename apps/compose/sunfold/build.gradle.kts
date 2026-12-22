@@ -3,7 +3,6 @@ plugins { kotlin("jvm"); kotlin("plugin.compose"); kotlin("plugin.serialization"
 // -Pwindows collects the files for the Windows build instead of this computer's.
 val windows = providers.gradleProperty("windows").isPresent
 
-// The drawn poses have not been checked by a yoga teacher yet.
 val drawings = layout.buildDirectory.dir("drawings")
 val copyDrawings = tasks.register<Sync>("copyDrawings") {
     val names = (groovy.json.JsonSlurper().parse(file("../../design/drawings.json")) as Map<*, *>).values + listOf("welcome-v2", "seated-v2")
@@ -17,6 +16,7 @@ dependencies {
     implementation(if (windows) compose.desktop.windows_x64 else compose.desktop.currentOs)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("net.java.dev.jna:jna-platform:5.19.1")
+    testImplementation(kotlin("test"))
 }
 
 kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
@@ -28,6 +28,9 @@ sourceSets.main {
     resources.srcDir(drawings)
     resources.exclude("*.icns", "*.md")
 }
+
+sourceSets.test { kotlin.srcDir("test") }
+tasks.test { useJUnitPlatform() }
 
 compose.desktop.application { mainClass = "sunfold.MainKt" }
 

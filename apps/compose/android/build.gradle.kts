@@ -2,7 +2,6 @@
 plugins { id("com.android.application"); kotlin("plugin.compose"); kotlin("plugin.serialization") }
 
 // Everything the app reads while running: landscapes, title fonts, poses and the instructor drawings.
-// The drawn poses have not been checked by a yoga teacher yet.
 abstract class Pictures : Sync() { @get:OutputDirectory abstract val folder: DirectoryProperty }
 val pictures = tasks.register<Pictures>("pictures") {
     folder = layout.buildDirectory.dir("pictures"); into(folder)

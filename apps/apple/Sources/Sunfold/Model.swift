@@ -81,7 +81,7 @@ final class Model {
     private(set) var completedPoses = 0
     private(set) var trouble: Trouble?
     #if os(macOS)
-    var withCamera = true
+    var withCamera = true { didSet { if !withCamera { camera.stop() } } }
     #else
     let withCamera = false                        // the pose checks do not run on phones yet
     #endif
@@ -132,6 +132,7 @@ final class Model {
         trouble = nil
         if withCamera {
             if camera.access == .undecided, await !camera.requestAccess() { trouble = .denied; return }
+            guard withCamera, stage == .setup else { return }      // changed their mind while macOS was asking
             guard camera.access == .allowed else { trouble = .denied; return }
             guard camera.start() else { trouble = .noCamera; return }
         }
@@ -164,7 +165,8 @@ final class Model {
             stage = resumeStage
         } else if [.ready, .countdown, .hold].contains(stage) {
             resumeStage = .ready     // get back into the pose first; the seconds already held are kept
-            if withCamera { engine?.send("pause"); camera.stop() }
+            if withCamera { engine?.send("pause") }
+            camera.stop()
             speaker.stopSpeaking(at: .immediate)
             stage = .paused
         }
@@ -216,8 +218,9 @@ final class Model {
     }
 
     private func tick() {
-        let now = Date(), step = min(now.timeIntervalSince(lastTick), 0.5)
+        let now = Date(), gap = now.timeIntervalSince(lastTick), step = min(gap, 0.5)
         lastTick = now
+        if gap > 60, [.ready, .countdown, .hold].contains(stage) { togglePause(); return }      // the computer slept
         if stage == .countdown, let countEnds {
             let left = Int(countEnds.timeIntervalSince(now).rounded(.up))
             if left <= 0 { stage = .hold; if withCamera { engine?.send("hold") }; say("Hold.") }

@@ -21,7 +21,7 @@ Needs Xcode, and a Python 3.12 environment with the repo's requirements plus `py
 
 The results are in `apps/apple/dist/`. They are signed for this Mac only.
 
-`CONCEPT_ART=0 ./build-mac.sh Sunfold` leaves the instructor drawings out. They are not cleared for release.
+`CONCEPT_ART=0 ./build-mac.sh Sunfold` leaves the instructor drawings out.
 
 ## Build the others on macOS
 

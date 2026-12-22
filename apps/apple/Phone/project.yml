@@ -19,7 +19,6 @@ targets:
     preBuildScripts:
       - name: Copy pictures and poses
         basedOnDependencyAnalysis: false
-        # The drawn poses have not been checked by a yoga teacher yet.
         script: |
           out="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"; mkdir -p "$out"; apps="$SRCROOT/../.."
           cp "$apps"/apple/Resources/Sunfold/*.webp "$apps"/apple/Resources/Sunfold/sky.json "$apps"/design/library.json "$apps"/design/onboarding.json "$out/"

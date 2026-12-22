@@ -59,6 +59,7 @@ class Model(private val notify: (String, String) -> Unit) {
     private var opening: String? = null          // command to send once the camera is on
     private var candidate: Pair<Part?, Long>? = null
     private var refreshed = 0L
+    private var lastState = 0L
 
     val isLive get() = phase == Phase.Watching && tracking == "ok"
     val cameraOn get() = phase in listOf(Phase.Starting, Phase.Calibrating, Phase.Watching)
@@ -67,6 +68,7 @@ class Model(private val notify: (String, String) -> Unit) {
     init { openEngine(); engine?.send("history") }
 
     fun begin() {
+        if (phase == Phase.Ended) quit()             // still saving the last session, and cannot start again
         if (engine == null) openEngine()
         if (engine == null) return
         session = Session(); checks = emptyMap(); flagged = null
@@ -121,10 +123,16 @@ class Model(private val notify: (String, String) -> Unit) {
             "camera" -> {
                 val command = opening ?: return
                 opening = null
-                if (message["ok"]!!.jsonPrimitive.boolean) { engine?.send(command); phase = if (command == "resume") Phase.Watching else Phase.Calibrating }
+                if (message["ok"]!!.jsonPrimitive.boolean) { engine?.send(command); phase = if (command == "resume") Phase.Watching else Phase.Calibrating; lastState = System.currentTimeMillis() }
                 else { camera(false); phase = Phase.NoCamera }
             }
-            "state" -> apply(json.decodeFromJsonElement(message))
+            "state" -> {
+                apply(json.decodeFromJsonElement(message))
+                // States arrive many times a second, so a long gap means the computer slept. The camera must not carry on by itself.
+                val gap = System.currentTimeMillis() - lastState
+                lastState += gap
+                if (gap > 60_000 && (phase == Phase.Watching || phase == Phase.Calibrating)) togglePause()
+            }
             "reminder" -> Part.entries.find { it.id == message["check"]!!.jsonPrimitive.content }?.let { if (phase == Phase.Watching && remindersOn) notify(it.word, it.advice) }
             "summary" -> { session = json.decodeFromJsonElement(message["session"]!!); engine?.send("history") }
             "history" -> {

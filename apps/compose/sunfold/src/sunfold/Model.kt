@@ -65,7 +65,7 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
     var preview by mutableStateOf<ImageBitmap?>(null); private set
     var aspect by mutableStateOf(16 / 9f); private set
     private var camera by mutableStateOf(checksPoses)
-    var withCamera get() = camera; set(value) { camera = value; trouble = trouble.takeIf { it == Trouble.Engine } }
+    var withCamera get() = camera; set(value) { camera = value; if (!value) camera(false); trouble = trouble.takeIf { it == Trouble.Engine } }
     var swapped by mutableStateOf(false)
     private var aloud by mutableStateOf(prefs.get("voice", false))
     var voice get() = aloud; set(value) { aloud = value; prefs.set("voice", value); if (!value) speaker.stop() }
@@ -128,7 +128,8 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
     fun togglePause() {
         if (stage == Stage.Paused) { if (!opening) start() }
         else if (stage in listOf(Stage.Ready, Stage.Countdown, Stage.Hold)) {
-            if (withCamera) { engine?.send("pause"); camera(false) }
+            if (withCamera) engine?.send("pause")
+            camera(false)
             speaker.stop()
             stage = Stage.Paused
         }
@@ -168,12 +169,13 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
 
     fun backToWeek() { stage = Stage.Off; page = Page.Week; today?.let { day = it } }
 
-    private fun close() { if (withCamera) camera(false); awake(false); speaker.stop() }
+    private fun close() { camera(false); awake(false); speaker.stop() }
 
     /** Called ten times a second while practising. */
     fun tick() {
-        val t = now(); val step = min(t - lastTick, 0.5)
+        val t = now(); val gap = t - lastTick; val step = min(gap, 0.5)
         lastTick = t
+        if (gap > 60 && stage in listOf(Stage.Ready, Stage.Countdown, Stage.Hold)) { togglePause(); return }      // the device slept
         when (stage) {
             Stage.Countdown -> {
                 val left = ceil(countEnds - t).toInt()

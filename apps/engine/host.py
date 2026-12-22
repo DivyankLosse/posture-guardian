@@ -134,7 +134,7 @@ class Keel:
             send("summary", session=self._session(now))
         elif name == "history":
             from src.analytics.session import read_session_records
-            rows = [vars(r) for r in read_session_records(poise_data_path("session_history.jsonl"))][-60:]
+            rows = [vars(r) for r in read_session_records(poise_data_path("session_history.jsonl")) if r.tracked_seconds >= 1][-60:]
             for row in rows:
                 row["checks"] = {k: v for k, v in row["checks"].items() if k not in self._hidden}
                 row["segments"] = [s for s in row["segments"] if s["check"] not in self._hidden]
@@ -323,9 +323,14 @@ class Camera:
         threading.Thread(target=self._run, args=(self._stop, 1 / rate), daemon=True).start()
 
     def off(self):
-        if self._stop:
-            self._stop.set()
-        self._stop = None
+        with self._lock:
+            if self._stop:
+                self._stop.set()
+            self._stop = self._picture = None
+
+    @property
+    def running(self):
+        return self._stop is not None
 
     def take(self):
         with self._lock:
@@ -376,8 +381,10 @@ class Camera:
                 continue
             due = t + gap * 0.9
             with self._lock:
+                if stop.is_set():
+                    break
                 self._picture = picture
-                if self._waiting or stop.is_set():
+                if self._waiting:
                     continue
                 self._waiting = True
             self._wake.put({"cmd": "picture"})
@@ -392,13 +399,25 @@ def serve_camera(app, stream):
     clock = lambda: wall + time.monotonic() - ticks  # noqa: E731
     camera, preview, live = Camera(inbox), False, False
 
+    # The camera is switched here, not below: loading the pose model can keep the main thread busy for seconds,
+    # and "off", or the app going away, must not wait for that.
     def listen():
-        for line in stream:
-            try:
-                inbox.put(json.loads(line))
-            except ValueError:
-                send("error", message="unreadable message")
-        inbox.put({"cmd": "quit"})
+        try:
+            for line in stream:
+                try:
+                    message = json.loads(line)
+                    name = message["cmd"]
+                except (ValueError, KeyError, TypeError):
+                    send("error", message="unreadable message")
+                    continue
+                inbox.put(message)
+                if name == "camera":
+                    camera.on(message.get("rate", 10)) if message["on"] else camera.off()
+                elif name == "quit":
+                    break
+        finally:
+            camera.off()
+            inbox.put({"cmd": "quit"})
 
     threading.Thread(target=listen, daemon=True).start()
     try:
@@ -406,13 +425,12 @@ def serve_camera(app, stream):
             name = message["cmd"]
             if name == "camera":
                 live, preview = bool(message["on"]), bool(message.get("preview"))
-                camera.on(message.get("rate", 10)) if live else camera.off()
             elif name == "camera_state":
                 if live:
                     send("camera", ok=message["ok"])
             elif name == "picture":
                 picture = camera.take()
-                if not live:
+                if not live or not camera.running:
                     continue
                 if preview and picture is not None:
                     import cv2

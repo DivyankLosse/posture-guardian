@@ -25,6 +25,9 @@ public final class EngineClient {
     public func start() throws {
         guard let first = programmes.first?["id"] as? String else { throw CocoaError(.fileReadCorruptFile) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var here = folder, values = URLResourceValues()
+        values.isExcludedFromBackup = true      // practice history stays on this phone
+        try here.setResourceValues(values)
         chosen = first
         guard let data = try? Data(contentsOf: progress), let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let id = saved["programme_id"] as? String, programmes.contains(where: { $0["id"] as? String == id }) else { return }

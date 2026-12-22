@@ -94,7 +94,6 @@ final class Model {
     @ObservationIgnored private var opening: String?      // command to send once the first frame arrives
     @ObservationIgnored private var candidate: (part: Part?, since: Date)?
     @ObservationIgnored private var watchdog: Timer?
-    @ObservationIgnored private var slept = false
     private(set) var engineReady = false
     @ObservationIgnored private var refreshed = Date.distantPast
 
@@ -107,10 +106,7 @@ final class Model {
         camera.onConnectionChange = { [weak self] in Task { @MainActor in self?.cameraChanged() } }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { if let self, [.calibrating, .watching].contains(self.phase) { self.slept = true; self.togglePause() } }
-        }
-        center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { if let self, self.slept { self.slept = false; if self.phase == .paused { self.togglePause() } } }
+            MainActor.assumeIsolated { if let self, [.calibrating, .watching].contains(self.phase) { self.togglePause() } }     // stays paused: the camera never comes back on by itself
         }
         watchdog = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -127,6 +123,7 @@ final class Model {
     func begin() async {
         if camera.access == .undecided, await !camera.requestAccess() { phase = .denied; return }
         guard camera.access == .allowed else { phase = .denied; return }
+        if phase == .ended { engine?.close(); engine = nil }    // still saving the last session, and cannot start again
         if engine == nil { openEngine() }
         guard engine != nil else { return }
         session = Session(); checks = [:]; flagged = nil; reminded = nil

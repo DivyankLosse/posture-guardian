@@ -10,8 +10,7 @@ swift build -c release --product "$app"
 out=dist/$app.app/Contents
 mkdir -p "$out/MacOS" "$out/Resources"
 cp ".build/release/$app" "$out/MacOS/$app"
-cp Resources/"$app"/* "$out/Resources/"
-# The instructor drawings are not cleared for release, poses not yet checked by a yoga teacher.
+cp Resources/"$app"/* ../THIRD-PARTY-NOTICES.txt "$out/Resources/"
 if [ "$app" = Sunfold ]; then
   cp ../design/onboarding.json "$out/Resources/"
   rm -f "$out"/Resources/concept-*
