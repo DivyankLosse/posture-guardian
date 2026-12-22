@@ -11,7 +11,7 @@
 2. Put the installers in one empty folder and add `apps/THIRD-PARTY-NOTICES.txt`.
 3. `python scripts/release_manifest.py native-v0.1.1 <folder>` writes `SHA256SUMS.txt` and `downloads.json`.
 4. `gh release create native-v0.1.1 <folder>/*.dmg <folder>/*.exe <folder>/*.apk <folder>/*.txt --prerelease --title "..." --notes-file <notes>`
-5. Copy `downloads.json` to `site/downloads.json`. It is the only place with download links.
+5. Copy `downloads.json` to `site/downloads.json`. The website reads its download links only from there. The table in the main `README.md` has its own links and sizes: update them too.
 6. `python scripts/release_manifest.py --verify site/downloads.json` downloads every file and compares it.
 
 Never replace a file in a published release: its checksum changes. Publish a new version instead.
