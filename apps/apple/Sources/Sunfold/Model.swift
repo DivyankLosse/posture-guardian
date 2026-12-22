@@ -114,6 +114,11 @@ final class Model {
             DispatchQueue.main.async { MainActor.assumeIsolated { if let self, self.cameraOn { self.engine?.send(frame: frame) } } }
         }
         camera.onConnectionChange = { [weak self] in Task { @MainActor in self?.cameraChanged() } }
+        #if os(macOS)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pauseForSleep() }
+        }
+        #endif
         openEngine()
     }
 
@@ -172,6 +177,12 @@ final class Model {
         }
     }
 
+    /// Time asleep is not practice, and the camera never comes back on by itself.
+    private func pauseForSleep() {
+        if stage == .between { open(index + 1) }
+        if stage != .paused { togglePause() }
+    }
+
     /// Leaves this pose for the next one, or finishes.
     func advance() {
         guard practising, stage != .setup, !leaving else { return }
@@ -220,7 +231,7 @@ final class Model {
     private func tick() {
         let now = Date(), gap = now.timeIntervalSince(lastTick), step = min(gap, 0.5)
         lastTick = now
-        if gap > 60, [.ready, .countdown, .hold].contains(stage) { togglePause(); return }      // the computer slept
+        if gap > 60 { pauseForSleep(); return }
         if stage == .countdown, let countEnds {
             let left = Int(countEnds.timeIntervalSince(now).rounded(.up))
             if left <= 0 { stage = .hold; if withCamera { engine?.send("hold") }; say("Hold.") }

@@ -69,7 +69,7 @@ class Model(private val notify: (String, String) -> Unit) {
 
     fun begin() {
         if (phase == Phase.Ended) quit()             // still saving the last session, and cannot start again
-        if (engine == null) openEngine()
+        if (engine == null) { openEngine(); engine?.send("history") }
         if (engine == null) return
         session = Session(); checks = emptyMap(); flagged = null
         startCamera("start")

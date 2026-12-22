@@ -392,12 +392,16 @@ class Camera:
             device.release()
 
 
+SLEPT = 60      # seconds without a picture. A missing camera still reports several times a second.
+
+
 def serve_camera(app, stream):
     """Same messages, but pictures come from the camera opened here, and so does the clock."""
     inbox = queue.Queue()
     wall, ticks = time.time(), time.monotonic()
     clock = lambda: wall + time.monotonic() - ticks  # noqa: E731
     camera, preview, live = Camera(inbox), False, False
+    last = 0.0      # when the newest picture was handled
 
     # The camera is switched here, not below: loading the pose model can keep the main thread busy for seconds,
     # and "off", or the app going away, must not wait for that.
@@ -424,7 +428,7 @@ def serve_camera(app, stream):
         while (message := inbox.get())["cmd"] != "quit":
             name = message["cmd"]
             if name == "camera":
-                live, preview = bool(message["on"]), bool(message.get("preview"))
+                live, preview, last = bool(message["on"]), bool(message.get("preview")), clock()
             elif name == "camera_state":
                 if live:
                     send("camera", ok=message["ok"])
@@ -432,6 +436,12 @@ def serve_camera(app, stream):
                 picture = camera.take()
                 if not live or not camera.running:
                     continue
+                if clock() - last > SLEPT:      # the computer slept: that was not practice or sitting time, and the camera stays off
+                    camera.off()
+                    live = False
+                    handle(app, {"cmd": "pause"}, last)
+                    continue
+                last = clock()
                 if preview and picture is not None:
                     import cv2
                     small = cv2.resize(picture, None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)

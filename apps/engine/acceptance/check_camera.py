@@ -11,12 +11,26 @@ import threading
 import time
 from pathlib import Path
 
+import cv2  # noqa: F401  (loaded now, so that the first check does not time the import)
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[3])]
 import host  # noqa: E402
 
 LOAD = 1.5
+slept = 0.0
+
+
+class Clock:
+    """The time module, with a clock that can jump as it does when a computer sleeps."""
+    time = staticmethod(time.time)
+
+    @staticmethod
+    def monotonic():
+        return time.monotonic() + slept
+
+
+host.time = Clock
 sent = []
 host.send = lambda type, **fields: sent.append((type, fields))
 
@@ -40,16 +54,18 @@ class SlowApp:
     """Blocks on the first pose, as loading MediaPipe does."""
 
     def __init__(self):
-        self.frames, self.loading, self.closed = 0, threading.Event(), False
+        self.frames, self.loading, self.closed, self.last, self.paused = 0, threading.Event(), False, 0.0, None
 
     def command(self, name, message, now):
+        if name == "pause":
+            self.paused = now
         if name == "pose":
             self.loading.set()
             time.sleep(LOAD)
 
     def frame(self, image, now):
         assert image is not None
-        self.frames += 1
+        self.frames, self.last = self.frames + 1, now
 
     def close(self, now):
         self.closed = True
@@ -130,6 +146,18 @@ pipe.say(ON)
 pipe.say(OFF)
 time.sleep(0.5)
 check("off while it is still opening: released, never reported as on", Device.held == 0 and not any(t == "camera" for t, _ in sent) and app.frames == 0)
+pipe.end()
+thread.join(1)
+
+app, pipe, thread = session()
+pipe.say(ON)
+until(lambda: app.frames > 3, 2)
+slept = 8 * 3600.0
+check("after sleep the camera goes off", until(lambda: Device.held == 0, 1))
+check("time asleep is not counted", app.paused is not None and app.paused - app.last < 1)
+seen = app.frames
+pipe.say(ON)
+check("and it works again when asked", until(lambda: app.frames > seen + 3, 2))
 pipe.end()
 thread.join(1)
 

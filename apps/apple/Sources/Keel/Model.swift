@@ -124,7 +124,7 @@ final class Model {
         if camera.access == .undecided, await !camera.requestAccess() { phase = .denied; return }
         guard camera.access == .allowed else { phase = .denied; return }
         if phase == .ended { engine?.close(); engine = nil }    // still saving the last session, and cannot start again
-        if engine == nil { openEngine() }
+        if engine == nil { openEngine(); engine?.send("history") }
         guard engine != nil else { return }
         session = Session(); checks = [:]; flagged = nil; reminded = nil
         startCamera(then: "start")

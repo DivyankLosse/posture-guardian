@@ -175,7 +175,11 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
     fun tick() {
         val t = now(); val gap = t - lastTick; val step = min(gap, 0.5)
         lastTick = t
-        if (gap > 60 && stage in listOf(Stage.Ready, Stage.Countdown, Stage.Hold)) { togglePause(); return }      // the device slept
+        if (gap > 60) {      // the device slept
+            if (stage == Stage.Between) open(index + 1)
+            if (stage != Stage.Paused) togglePause()
+            return
+        }
         when (stage) {
             Stage.Countdown -> {
                 val left = ceil(countEnds - t).toInt()
