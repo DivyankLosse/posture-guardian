@@ -11,7 +11,7 @@ Version 0.2.0, 28 December 2026.
 | Sunfold's camera switch, Back, pause, end and sleep | 9 of 9 |
 | Trial, key, sensitivity and sessions in Care Up for Windows, with a made-up engine | 6 of 6 |
 | Trial and key, Sunfold for Windows | 7 of 7 |
-| Trial and key, Mac | 5 of 5, run on the Mac only |
+| Trial, key and closing the helper, Mac | 6 of 6, run on the Mac only |
 
 All of these except the last run on GitHub for every pull request.
 
@@ -23,10 +23,12 @@ All of these except the last run on GitHub for every pull request.
 | Android | This release file starts on a virtual phone with Android 15 and opens the first questions. Whole practice, reminder and profile on an earlier build | A real phone |
 | iPhone | Builds. Practice, log and large text in the simulator on an earlier build | A real iPhone |
 
-## New in 0.2.0, tried in the Mac apps with drawn pictures and made-up sessions
+## New in 0.2.0
+Clicked through in Mac builds from earlier the same day, with drawn pictures and made-up sessions. After the last fixes, the release files were installed from the disk images, started and closed, but not clicked through again. No 0.2.0 build has been used with a real camera.
 - Trial: new, last day, ended, clock set back. Key: a wrong one refused, a right one accepted and kept after a restart.
 - Care Up: sessions at the default 30% sensitivity (100% was tried on the engine alone), History, Report for this week and the week before, saving a report.
 - Sunfold: week, poses, a 20 second hold counted in good form, finish screen.
+- Final session code of Care Up for Mac, run without its window: three sessions in a row, history after the end, a changed sensitivity, ending and starting again at once.
 - The Windows versions of Report and Settings were drawn and looked at on a Mac. Nothing was run on Windows.
 
 ## Problems found and fixed before release

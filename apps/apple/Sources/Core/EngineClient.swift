@@ -109,7 +109,7 @@ public final class EngineClient {
             guard let envelope = try? JSONDecoder().decode(Envelope.self, from: line) else { continue }
             let framed = envelope.cmd == "frame" || envelope.cmd == "lost"
             if envelope.type == "state" || envelope.type == "practice" || (envelope.type == "error" && framed) { release() }
-            DispatchQueue.main.async { self.onMessage?(envelope.type, line) }
+            DispatchQueue.main.async { if !self.closing { self.onMessage?(envelope.type, line) } }    // a late answer must not reach the next session
         }
     }
 }

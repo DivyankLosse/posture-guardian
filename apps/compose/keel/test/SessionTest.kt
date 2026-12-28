@@ -67,5 +67,8 @@ class SessionTest {
         sent.clear(); model.sensitivity = 60; assertEquals(emptyList(), sent)
         model.askHistory(); assertEquals(listOf("sensitivity", "history"), sent)
         assertEquals(Phase.Ended, model.phase)
+        sent.clear(); watching()                      // a new session starts while the helper opened for the history is still there
+        assertEquals(1, sent.count { it == "start" }); answer("history", empty)
+        sent.clear(); model.sensitivity = 50; assertEquals(listOf("sensitivity"), sent)
     }
 }
