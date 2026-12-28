@@ -58,6 +58,9 @@ class Model(val license: License, private val connect: (receive: (String, JsonOb
     var remindersOn get() = reminders; set(value) { reminders = value; store.set("notify", value) }
     private var widget by mutableStateOf(store.get("widget", true))
     var widgetOn get() = widget; set(value) { widget = value; store.set("widget", value) }
+    /** Put away until the main window has been open again, or until it is chosen in the tray. Not kept. */
+    var widgetAway by mutableStateOf(false)
+    var widgetWanted get() = widgetOn && !widgetAway; set(value) { widgetAway = false; widgetOn = value }
 
     private var sense by mutableStateOf(store.get("sensitivity", 30))
     /** Percent. How small a lean counts; the engine turns it into limits. */

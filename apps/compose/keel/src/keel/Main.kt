@@ -49,7 +49,7 @@ fun main() {
         Tray(icon, tray, "${AppInfo.keel}: ${model.word}", onAction = ::open) {
             Item("Open ${AppInfo.keel}", onClick = ::open)
             if (model.canPause) Item(if (model.phase == Phase.Paused) "Resume" else "Pause") { model.togglePause() }
-            CheckboxItem("Floating widget", model.widgetOn) { model.widgetOn = it }
+            CheckboxItem("Widget while minimized", model.widgetWanted) { model.widgetWanted = it }
             Separator()
             Item("Quit ${AppInfo.keel}", onClick = ::quit)
         }
@@ -66,7 +66,10 @@ fun main() {
                 Activation(model.license, ActivationLook(KeelColor.panel, KeelColor.ink, KeelColor.ink2, KeelColor.ink, KeelColor.sky, KeelColor.ink.copy(alpha = 0.08f), KeelColor.rust, KeelFont)) { MainScreen(model) }
             }
         }
-        if (model.widgetOn) Widget(model, ::open)
+        // The widget stands in for the main window, so only one of them is on screen.
+        val away = !shown || place.isMinimized
+        LaunchedEffect(away) { if (!away) model.widgetAway = false }
+        if (away && model.widgetWanted) Widget(model, ::open)
     }
 }
 
@@ -160,6 +163,7 @@ private val opened = Dimension(348, 178)
                     Words(model.word, if (model.word.length > 9) 20.sp else 24.sp, family = KeelFont, weight = FontWeight.Medium, spacing = (-0.5).sp, lines = 1)
                     Words(model.widgetLine, 13.sp, color = KeelColor.ink2, lines = 2, line = 1.2f)
                 }
+                if (open) Row(Modifier.align(Alignment.Top), Arrangement.spacedBy(4.dp)) { Away(model); Off(model) }
             }
             if (open) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 @Composable fun wide(text: String, filled: Boolean, click: () -> Unit) = Pill(text, filled, KeelColor.ink, KeelColor.sky, Modifier.weight(1f), 14.sp, 40.dp, 8.dp, 16.dp, FontWeight.SemiBold, idle = KeelColor.ink.copy(alpha = 0.1f), click = click)
@@ -167,6 +171,19 @@ private val opened = Dimension(348, 178)
                 wide("Open ${AppInfo.keel}", !model.canPause) { openMain(); toggle() }
             }
         }
+        if (!open) { Box(Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp)) { Off(model) }; Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp)) { Away(model) } }
+    }
+}
+
+@Composable private fun Away(model: Model) = Corner("Put the widget away into the tray", false) { model.widgetAway = true }
+@Composable private fun Off(model: Model) = Corner("Turn the widget off", true) { model.widgetOn = false }
+
+@Composable private fun Corner(label: String, cross: Boolean, click: () -> Unit) {
+    val ink = KeelColor.ink
+    Canvas(Modifier.size(24.dp).clip(CircleShape).background(KeelColor.panel).border(1.dp, KeelColor.line, CircleShape).clickable(role = Role.Button, onClick = click).semantics { contentDescription = label }) {
+        val r = 4.dp.toPx(); val c = center
+        if (cross) { drawLine(ink, c + Offset(-r, -r), c + Offset(r, r), 1.6.dp.toPx(), StrokeCap.Round); drawLine(ink, c + Offset(-r, r), c + Offset(r, -r), 1.6.dp.toPx(), StrokeCap.Round) }
+        else drawLine(ink, c + Offset(-r, 0f), c + Offset(r, 0f), 1.6.dp.toPx(), StrokeCap.Round)
     }
 }
 

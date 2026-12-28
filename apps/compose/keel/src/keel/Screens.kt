@@ -279,7 +279,7 @@ private fun save(week: WeekReport): Boolean {
         Words("${model.sensitivity}%", 24.sp, Modifier.width(66.dp), KeelFont, FontWeight.Light, lines = 1)
     }
     row("Your usual position", "${AppInfo.keel} learns how tall you normally sit. Teach it again if you change your chair or move the camera. Keep the camera straight: a tilted one looks like a lean.") { KeelPill("Teach again") { model.recalibrate() } }
-    row("Floating widget", "A small level that stays above your other windows.") { Switch(model.widgetOn, "Floating widget", KeelColor.ember) { model.widgetOn = it } }
+    row("Floating widget", "A small level that appears while the ${AppInfo.keel} window is minimized or closed. Drag it anywhere.") { Switch(model.widgetWanted, "Floating widget", KeelColor.ember) { model.widgetWanted = it } }
     row("Notifications", "A notification when a lean has lasted 30 seconds. The widget changes either way.") { Switch(model.remindersOn, "Notifications", KeelColor.ember) { model.remindersOn = it } }
     row("Activation", model.license.line) { if (model.license.access !is Access.Active) KeelPill("Enter key") { model.license.asking = true } }
     row("Privacy", "Pictures from the camera are measured in memory on this computer, then dropped. ${AppInfo.keel} saves times, angles, the day your trial started and your key. No picture is saved or sent.")

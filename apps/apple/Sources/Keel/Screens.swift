@@ -371,7 +371,7 @@ struct SetupScreen: View {
                     }
                 }
                 row("Your usual position", "\(AppInfo.keel) learns how tall you normally sit. Teach it again if you change your chair or move the camera. Keep the camera straight: a tilted one looks like a lean.") { Button("Teach again") { model.recalibrate() }.buttonStyle(Pill(filled: true)) }
-                row("Floating widget", "A small level that stays above your other windows.") { Toggle("Floating widget", isOn: $model.widgetOn).labelsHidden().toggleStyle(.switch) }
+                row("Floating widget", "A small level that appears while the \(AppInfo.keel) window is minimized or closed. Drag it anywhere.") { Toggle("Floating widget", isOn: $model.widgetWanted).labelsHidden().toggleStyle(.switch) }
                 row("Notifications", "A notification when a lean has lasted 30 seconds. The widget changes either way.") {
                     Toggle("Notifications", isOn: Binding { model.remindersOn } set: { on in Task { await model.setReminders(on) } }).labelsHidden().toggleStyle(.switch)
                 }

@@ -6,7 +6,7 @@ Both apps work without an account and without the internet. They guide habits an
 1. Read the short explanation, then allow the camera.
 2. Sit the way you want to sit and hold still while Care Up learns it. If it cannot see your shoulders, it says so and you can try again.
 3. Work as usual. The horizon tilts as you lean. After 30 seconds past a limit, Care Up reminds you once, quietly.
-4. The small dial can float over other windows. Pause, resume or end at any time; ending switches the camera off.
+4. Minimize or close the window and a small dial takes its place above your other windows. Drag it anywhere, click it for the controls. The minus puts it away into the menu bar (Mac) or the icons by the clock (Windows) until next time; the cross turns it off until you switch it on again in Settings. Pause, resume or end at any time; ending switches the camera off.
 5. History shows past sessions. Learn your position again whenever you move your chair, desk or camera.
 6. Too many small alarms, or too few? Open Settings and move **Sensitivity**. It starts at 30%, which ignores small moves and leans shorter than 8 seconds. At 100% even slight leans of one second show in the graph. A reminder always waits 30 seconds.
 7. Report shows each week: time measured, how much of it was inside your limits, reminders, the longest lean, each day, and the hour you leaned most. **Save report** keeps the week as a page you can print, save as PDF or send to someone. It has no name and no pictures in it.

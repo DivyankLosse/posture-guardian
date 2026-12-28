@@ -27,7 +27,7 @@ struct KeelApp: App {
         MenuBarExtra {
             Text(model.word)
             if model.canPause { Button(model.phase == .paused ? "Resume" : "Pause") { model.togglePause() } }
-            Toggle("Floating Widget", isOn: $model.widgetOn)
+            Toggle("Widget While Minimized", isOn: $model.widgetWanted)
             Button("Open \(AppInfo.keel)") { delegate.showMain() }
             Divider()
             Button("Quit \(AppInfo.keel)") { NSApp.terminate(nil) }
@@ -54,17 +54,36 @@ final class Delegate: NSObject, NSApplicationDelegate {
         guard self.model == nil else { return }
         self.model = model
         model.onWidgetChange = { [weak self] in self?.updateWidget() }
+        let changes = [NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification, NSWindow.didBecomeKeyNotification,
+                       NSWindow.didChangeOcclusionStateNotification, NSApplication.didHideNotification, NSApplication.didUnhideNotification]
+        for name in changes {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.updateWidget() }      // a moment later, once a closing window is gone
+            }
+        }
         updateWidget()
     }
 
+    private var main: NSWindow? { NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true } }
+
+    /// The widget stands in for the main window, so only one of them is on screen.
     private func updateWidget() {
         guard let model else { return }
-        if model.widgetOn, widget == nil { widget = WidgetPanel(model: model) { [weak self] in self?.showMain() } }
-        model.widgetOn ? widget?.orderFrontRegardless() : widget?.orderOut(nil)
+        if main?.isVisible == true, !NSApp.isHidden {
+            if model.widgetAway { model.widgetAway = false }
+            widget?.orderOut(nil)
+            return
+        }
+        if model.widgetWanted, widget == nil { widget = WidgetPanel(model: model) { [weak self] in self?.showMain() } }
+        model.widgetWanted ? widget?.orderFrontRegardless() : widget?.orderOut(nil)
     }
 
-    func showMain() { open?(); NSApp.activate() }
+    func showMain() {
+        NSApp.unhide(nil)
+        if let main, main.isMiniaturized { main.deminiaturize(nil) } else { open?() }
+        NSApp.activate()
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { if !hasVisibleWindows { open?() }; return true }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { showMain(); return false }    // the widget counts as a visible window
     func applicationWillTerminate(_ notification: Notification) { model?.quit() }
 }

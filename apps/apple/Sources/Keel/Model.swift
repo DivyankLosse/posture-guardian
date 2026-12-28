@@ -101,6 +101,12 @@ final class Model {
     var tab = Tab.now
     var remindersOn = UserDefaults.standard.bool(forKey: "notify") { didSet { UserDefaults.standard.set(remindersOn, forKey: "notify") } }
     var widgetOn = UserDefaults.standard.object(forKey: "widget") as? Bool ?? true { didSet { UserDefaults.standard.set(widgetOn, forKey: "widget"); onWidgetChange?() } }
+    /// Put away until the main window has been open again, or until it is chosen in the menu bar. Not kept.
+    var widgetAway = false { didSet { onWidgetChange?() } }
+    var widgetWanted: Bool {
+        get { widgetOn && !widgetAway }
+        set { widgetAway = false; widgetOn = newValue }
+    }
     /// Percent. How small a lean counts; the engine turns it into limits.
     var sensitivity = UserDefaults.standard.object(forKey: "sensitivity") as? Int ?? 30 {
         didSet { if sensitivity != oldValue { UserDefaults.standard.set(sensitivity, forKey: "sensitivity"); engine?.send("sensitivity", ["percent": sensitivity]) } }

@@ -28,6 +28,7 @@ Clicked through in Mac builds from earlier the same day, with drawn pictures and
 - Trial: new, last day, ended, clock set back. Key: a wrong one refused, a right one accepted and kept after a restart.
 - Care Up: sessions at the default 30% sensitivity (100% was tried on the engine alone), History, Report for this week and the week before, saving a report.
 - Sunfold: week, poses, a 20 second hold counted in good form, finish screen.
+- Care Up widget on the Mac: hidden while the window is open, shown when it is minimized, hidden or closed, put away, turned off, switched on again. Dragging was tested with simulated mouse events, not by hand. The same rules ran in the Windows version on a Mac, without dragging.
 - Final session code of Care Up for Mac, run without its window: three sessions in a row, history after the end, a changed sensitivity, ending and starting again at once.
 - The Windows versions of Report and Settings were drawn and looked at on a Mac. Nothing was run on Windows.
 
