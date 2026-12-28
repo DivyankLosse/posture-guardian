@@ -24,7 +24,7 @@ All of these except the last run on GitHub for every pull request.
 | iPhone | Builds. Practice, log and large text in the simulator on an earlier build | A real iPhone |
 
 ## New in 0.2.0
-Clicked through in Mac builds from earlier the same day, with drawn pictures and made-up sessions. After the last fixes, the release files were installed from the disk images, started and closed, but not clicked through again. No 0.2.0 build has been used with a real camera.
+Clicked through in Mac builds from earlier the same day, with drawn pictures and made-up sessions. After the last fixes, the release files were installed from the disk images, started and closed, and Care Up was clicked through again: session, end, History, Report, start again. Sunfold was not clicked through again. No 0.2.0 build has been used with a real camera.
 - Trial: new, last day, ended, clock set back. Key: a wrong one refused, a right one accepted and kept after a restart.
 - Care Up: sessions at the default 30% sensitivity (100% was tried on the engine alone), History, Report for this week and the week before, saving a report.
 - Sunfold: week, poses, a 20 second hold counted in good form, finish screen.
