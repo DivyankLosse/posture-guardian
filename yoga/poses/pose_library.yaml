@@ -1489,3 +1489,326 @@ halfway_lift:
       target_degrees: 10
       tolerance_degrees: 20
       feedback_if_high: "Lower your chest so your back is parallel to the floor."
+
+upward_salute:
+  display_name: "Upward Salute (Urdhva Hastasana)"
+  reference_image: "images/upward_salute.svg"
+  difficulty: "beginner"
+  category: "standing"
+  hold_seconds: 20
+  required_landmarks: [left_shoulder, right_shoulder, left_wrist, right_wrist, left_hip, right_hip, left_knee, left_ankle]
+  checks:
+    - name: "left_arm_raised"
+      label: "Left arm"
+      check_type: "angle"
+      points: ["left_hip", "left_shoulder", "left_wrist"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Reach your left arm straight up."
+    - name: "right_arm_raised"
+      label: "Right arm"
+      check_type: "angle"
+      points: ["right_hip", "right_shoulder", "right_wrist"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Reach your right arm straight up."
+    - name: "legs_straight"
+      label: "Legs"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 176
+      tolerance_degrees: 12
+      feedback_if_low: "Straighten your legs."
+
+easy_pose:
+  display_name: "Easy Pose (Sukhasana)"
+  reference_image: "images/easy_pose.svg"
+  difficulty: "beginner"
+  category: "seated"
+  hold_seconds: 30
+  required_landmarks: [mid_shoulder, mid_hip, left_shoulder, right_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "torso_upright"
+      label: "Torso"
+      check_type: "angle_horizontal"
+      points: ["mid_shoulder", "mid_hip"]
+      target_degrees: 88
+      tolerance_degrees: 10
+      feedback_if_low: "Sit up taller, with your shoulders over your hips."
+    - name: "shoulders_level"
+      label: "Shoulders"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "right_shoulder"]
+      target_degrees: 0
+      tolerance_degrees: 6
+      feedback_if_high: "Level your shoulders."
+    - name: "legs_crossed"
+      label: "Legs"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 45
+      tolerance_degrees: 35
+      feedback_if_high: "Cross your legs and draw your feet in."
+
+corpse_pose:
+  display_name: "Corpse Pose (Savasana)"
+  reference_image: "images/corpse_pose.svg"
+  difficulty: "beginner"
+  category: "floor"
+  hold_seconds: 60
+  camera_view: "side"
+  setup_hint: "Lie on your back with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view."
+  required_landmarks: [left_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "back_flat"
+      label: "Back"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_hip"]
+      target_degrees: 3
+      tolerance_degrees: 12
+      feedback_if_high: "Let your whole back rest on the floor."
+    - name: "legs_long"
+      label: "Legs"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 175
+      tolerance_degrees: 15
+      feedback_if_low: "Let your legs stretch out long."
+    - name: "legs_down"
+      label: "Heels"
+      check_type: "angle_horizontal"
+      points: ["left_hip", "left_ankle"]
+      target_degrees: 3
+      tolerance_degrees: 12
+      feedback_if_high: "Let your heels rest on the floor."
+
+legs_up_the_wall:
+  display_name: "Legs Up the Wall (Viparita Karani)"
+  reference_image: "images/legs_up_the_wall.svg"
+  difficulty: "beginner"
+  category: "inversion"
+  hold_seconds: 60
+  camera_view: "side"
+  setup_hint: "Lie on your back with your hips close to a wall and your left side to the camera. Place the camera low, at about floor height, so your whole body is in view."
+  required_landmarks: [left_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "back_flat"
+      label: "Back"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_hip"]
+      target_degrees: 5
+      tolerance_degrees: 15
+      feedback_if_high: "Let your back rest flat on the floor."
+    - name: "legs_upright"
+      label: "Leg height"
+      check_type: "angle_horizontal"
+      points: ["left_hip", "left_ankle"]
+      target_degrees: 88
+      tolerance_degrees: 15
+      feedback_if_low: "Bring your legs closer to upright."
+    - name: "legs_straight"
+      label: "Legs"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Lengthen your legs a little, without locking your knees."
+
+dancer_pose:
+  display_name: "Dancer Pose (Natarajasana)"
+  reference_image: "images/dancer_pose.svg"
+  difficulty: "intermediate"
+  category: "balance"
+  hold_seconds: 15
+  camera_view: "side"
+  setup_hint: "Stand on your left leg with your left side to the camera. Hold your right foot behind you with your right hand. The lifted leg is not checked."
+  required_landmarks: [left_shoulder, left_wrist, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "standing_leg_straight"
+      label: "Standing leg"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 175
+      tolerance_degrees: 15
+      feedback_if_low: "Straighten your standing leg."
+    - name: "torso_tilt"
+      label: "Torso"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_hip"]
+      target_degrees: 58
+      tolerance_degrees: 22
+      feedback_if_low: "Lift your chest."
+      feedback_if_high: "Tip forward a little from your hips."
+    - name: "front_arm_forward"
+      label: "Front arm"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_wrist"]
+      target_degrees: 15
+      tolerance_degrees: 25
+      feedback_if_high: "Reach your front arm forward, about level with your shoulder."
+
+three_legged_dog:
+  display_name: "Three-Legged Dog (Tri Pada Adho Mukha Svanasana)"
+  reference_image: "images/three_legged_dog.svg"
+  difficulty: "intermediate"
+  category: "strength"
+  hold_seconds: 15
+  camera_view: "side"
+  setup_hint: "Start in Downward Dog with your left side to the camera, then lift your left leg behind you."
+  required_landmarks: [left_wrist, left_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "arms_and_back_in_line"
+      label: "Arms and back"
+      check_type: "angle"
+      points: ["left_wrist", "left_shoulder", "left_hip"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Press the floor away and lengthen your back."
+    - name: "lifted_leg_straight"
+      label: "Lifted leg"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Straighten your lifted leg."
+    - name: "leg_in_line"
+      label: "Leg height"
+      check_type: "angle"
+      points: ["left_shoulder", "left_hip", "left_ankle"]
+      target_degrees: 172
+      tolerance_degrees: 20
+      feedback_if_low: "Bring your lifted leg into line with your back."
+
+wide_legged_forward_fold:
+  display_name: "Wide-Legged Forward Fold (Prasarita Padottanasana)"
+  reference_image: "images/wide_legged_forward_fold.svg"
+  difficulty: "beginner"
+  category: "standing"
+  hold_seconds: 20
+  required_landmarks: [left_shoulder, left_hip, right_hip, left_knee, right_knee, left_ankle, right_ankle, mid_shoulder, mid_hip]
+  checks:
+    - name: "left_leg_straight"
+      label: "Left leg"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 175
+      tolerance_degrees: 15
+      feedback_if_low: "Straighten your left leg."
+    - name: "right_leg_straight"
+      label: "Right leg"
+      check_type: "angle"
+      points: ["right_hip", "right_knee", "right_ankle"]
+      target_degrees: 175
+      tolerance_degrees: 15
+      feedback_if_low: "Straighten your right leg."
+    - name: "feet_wide"
+      label: "Leg width"
+      check_type: "angle_horizontal"
+      points: ["left_hip", "left_ankle"]
+      target_degrees: 65
+      tolerance_degrees: 15
+      feedback_if_high: "Step your feet wider apart."
+    - name: "folded_forward"
+      label: "Fold"
+      check_type: "relative_height"
+      points: ["left_hip", "left_shoulder"]
+      comparison: "above_or_equal"
+      tolerance_pct: 0.15
+      feedback_if_fail: "Fold forward from your hips and let your head hang."
+
+reverse_table_top:
+  display_name: "Reverse Table Top (Ardha Purvottanasana)"
+  reference_image: "images/reverse_table_top.svg"
+  difficulty: "beginner"
+  category: "strength"
+  hold_seconds: 15
+  camera_view: "side"
+  setup_hint: "Sit with your left side to the camera, hands and feet flat on the floor, then lift your hips."
+  required_landmarks: [left_shoulder, left_wrist, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "hips_lifted"
+      label: "Hips"
+      check_type: "angle"
+      points: ["left_shoulder", "left_hip", "left_knee"]
+      target_degrees: 172
+      tolerance_degrees: 18
+      feedback_if_low: "Lift your hips until your body is level from shoulders to knees."
+    - name: "knees_bent"
+      label: "Knees"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 90
+      tolerance_degrees: 20
+      feedback_if_low: "Move your feet a little further away."
+      feedback_if_high: "Bring your feet in under your knees."
+    - name: "arms_upright"
+      label: "Arms"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_wrist"]
+      target_degrees: 85
+      tolerance_degrees: 15
+      feedback_if_low: "Stack your shoulders over your wrists."
+
+knees_to_chest:
+  display_name: "Knees to Chest (Apanasana)"
+  reference_image: "images/knees_to_chest.svg"
+  difficulty: "beginner"
+  category: "floor"
+  hold_seconds: 30
+  camera_view: "side"
+  setup_hint: "Lie on your back with your left side to the camera and hug your knees. Place the camera low, at about floor height, so your whole body is in view."
+  required_landmarks: [left_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "back_flat"
+      label: "Back"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_hip"]
+      target_degrees: 5
+      tolerance_degrees: 15
+      feedback_if_high: "Let your back and shoulders rest on the floor."
+    - name: "knees_close"
+      label: "Hips"
+      check_type: "angle"
+      points: ["left_shoulder", "left_hip", "left_knee"]
+      target_degrees: 45
+      tolerance_degrees: 30
+      feedback_if_high: "Draw your knees closer to your chest."
+    - name: "knees_folded"
+      label: "Knees"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 55
+      tolerance_degrees: 35
+      feedback_if_high: "Let your heels drop toward your hips."
+
+reclining_hand_to_big_toe:
+  display_name: "Reclining Hand to Big Toe (Supta Padangusthasana)"
+  reference_image: "images/reclining_hand_to_big_toe.svg"
+  difficulty: "beginner"
+  category: "floor"
+  hold_seconds: 20
+  camera_view: "side"
+  setup_hint: "Lie on your back with your left side to the camera and raise your left leg, holding the toe or a strap. Place the camera low, at about floor height, so your whole body is in view."
+  required_landmarks: [left_shoulder, left_hip, left_knee, left_ankle]
+  checks:
+    - name: "back_flat"
+      label: "Back"
+      check_type: "angle_horizontal"
+      points: ["left_shoulder", "left_hip"]
+      target_degrees: 5
+      tolerance_degrees: 15
+      feedback_if_high: "Let your back and shoulders rest on the floor."
+    - name: "raised_leg_straight"
+      label: "Raised leg"
+      check_type: "angle"
+      points: ["left_hip", "left_knee", "left_ankle"]
+      target_degrees: 170
+      tolerance_degrees: 20
+      feedback_if_low: "Straighten your raised leg as far as is comfortable."
+    - name: "leg_height"
+      label: "Leg height"
+      check_type: "angle_horizontal"
+      points: ["left_hip", "left_ankle"]
+      target_degrees: 80
+      tolerance_degrees: 20
+      feedback_if_low: "Lift your raised leg a little higher."

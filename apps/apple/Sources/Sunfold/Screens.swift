@@ -29,6 +29,9 @@ struct RootView: View {
         .frame(minWidth: 1020, minHeight: 680)
         .ignoresSafeArea()
         .testFeedTag(model.camera.testFolder != nil)
+        .sheet(isPresented: Binding { model.license.asking } set: { model.license.asking = $0 }) {
+            ActivationSheet(store: model.license, title: .title(30), ink: SunfoldColor.ink, back: SunfoldColor.card, warn: SunfoldColor.ember, primary: Main(), secondary: Chip(on: false))
+        }
     }
 
     @ViewBuilder private func ground(_ size: CGSize) -> some View {
@@ -116,7 +119,7 @@ private struct Sidebar: View {
     var model: Model
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Sunfold").font(.title(27)).padding(.leading, 14).padding(.bottom, 12)
+            Text(AppInfo.sunfold).font(.title(27)).padding(.leading, 14).padding(.bottom, 12)
             ForEach(Model.Tab.allCases, id: \.self) { tab in
                 Button { model.tab = tab } label: {
                     Text(tab.rawValue).font(.system(size: 15)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).frame(height: 40)
@@ -126,6 +129,13 @@ private struct Sidebar: View {
                 .buttonStyle(.plain).accessibilityAddTraits(model.tab == tab ? .isSelected : [])
             }
             Spacer()
+            if model.license.state != .active {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(model.license.line).font(.system(size: 13, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+                    Button("Enter key") { model.license.asking = true }.buttonStyle(Chip(on: true))
+                }
+                .padding(.horizontal, 14)
+            }
             Text("A missed day waits here. Nothing resets.").font(.system(size: 13)).padding(14)
         }
         .padding(.horizontal, 10).padding(.top, 56).padding(.bottom, 8)
@@ -162,7 +172,7 @@ private struct WeekScreen: View {
                 }
             } else if model.trouble == .engine {
                 Text("Something did not start").font(.title(44))
-                Text("The part of Sunfold that checks poses closed unexpectedly.").font(.title(20))
+                Text("The part of \(AppInfo.sunfold) that checks poses closed unexpectedly.").font(.title(20))
                 Button("Try again") { model.reopenEngine() }.buttonStyle(Main())
             } else {
                 Text("Getting ready").font(.title(76)).accessibilityAddTraits(.isHeader)
@@ -208,7 +218,7 @@ private struct PosesScreen: View {
                         Text("\(Int(pose.hold))").font(.title(50)).monospacedDigit()
                         Text("seconds to hold,\ncounted in good form").font(.system(size: 14)).lineSpacing(2)
                     }.padding(.vertical, 16)
-                    Text("What Sunfold watches").font(.system(size: 15, weight: .semibold)).padding(.bottom, 6)
+                    Text("What \(AppInfo.sunfold) watches").font(.system(size: 15, weight: .semibold)).padding(.bottom, 6)
                     ForEach(pose.checks.values.sorted(), id: \.self) { label in
                         Text(label.capitalizedFirst).font(.system(size: 14)).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).overlay(alignment: .top) { Rectangle().fill(SunfoldColor.line).frame(height: 1) }
                     }
@@ -279,8 +289,8 @@ private struct FinishScreen: View {
     var model: Model
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(model.wellDone).font(.title(80)).lineSpacing(-12).frame(maxWidth: 420, alignment: .leading).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text(model.summary).font(.title(23)).lineSpacing(4).frame(maxWidth: 340, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            Text(model.wellDone).font(.title(80)).lineSpacing(-12).frame(maxWidth: 620, alignment: .leading).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            Text(model.summary).font(.title(23)).lineSpacing(4).frame(maxWidth: 600, alignment: .leading).fixedSize(horizontal: false, vertical: true)
             Button("Back to the week") { model.backToWeek() }.buttonStyle(Main()).keyboardShortcut(.defaultAction).padding(.top, 10)
         }
         .padding(.leading, 84).padding(.top, 84).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

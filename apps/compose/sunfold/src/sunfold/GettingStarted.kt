@@ -97,7 +97,7 @@ import kotlin.math.min
 
 @Composable private fun Heading(model: Model, step: Step, only: Step?, answers: Profile, size: TextUnit, modifier: Modifier, back: () -> Unit) = Column(modifier.padding(horizontal = 8.dp), Arrangement.spacedBy(8.dp)) {
     val words = Questions.all
-    if (step == Step.Welcome) Box(Modifier.height(48.dp), Alignment.CenterStart) { Title("Sunfold", 22.sp) }
+    if (step == Step.Welcome) Box(Modifier.height(48.dp), Alignment.CenterStart) { Title(AppInfo.sunfold, 22.sp) }
     else Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = back).padding(end = 12.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         Icon(Glyph.Back, 18.dp); Words(if (only == null) "Back" else "Cancel", 15.sp, weight = FontWeight.Medium)
     }
@@ -208,6 +208,13 @@ import kotlin.math.min
         SwitchRow("Spoken guidance", "Cues and the countdown, read aloud", model.voice) { model.voice = it }
         Line("Age and gender", listOfNotNull(profile.age, profile.gender).joinToString().ifEmpty { null }) { model.editing = Step.About }
         Line("Name and email", profile.email.ifEmpty { profile.name }) { model.editing = Step.Sign }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(SunfoldColor.line))
+        model.license?.let { license ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 66.dp).padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { Words("Activation", 15.sp, color = SunfoldColor.ink2); Words(license.line, 17.sp, weight = FontWeight.Medium) }
+                if (license.access !is Access.Active) Pill("Enter key", false, SunfoldColor.button, SunfoldColor.onButton, size = 16.sp, height = 48.dp, side = 20.dp, idle = SunfoldColor.tone) { license.asking = true }
+            }
+        }
         Words(words.plan.care, 14.sp, Modifier.padding(vertical = 18.dp), color = SunfoldColor.ink2)
         if (!deleting) Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { deleting = true }, Alignment.CenterStart) { Words("Delete my profile", 17.sp, weight = FontWeight.Medium, color = SunfoldColor.ember) }
         else {

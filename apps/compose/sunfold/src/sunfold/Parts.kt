@@ -24,6 +24,8 @@ import core.*
 import kotlin.math.max
 import kotlin.math.min
 
+@Composable fun activationLook() = ActivationLook(SunfoldColor.card, SunfoldColor.ink, SunfoldColor.ink2, SunfoldColor.button, SunfoldColor.onButton, SunfoldColor.tone, SunfoldColor.ember, Type.title)
+
 /** The title typeface, set by each platform because they load fonts differently. */
 object Type { var title: FontFamily = FontFamily.Serif }
 

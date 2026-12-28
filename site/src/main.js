@@ -2,6 +2,7 @@ import './styles.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initDownloads } from './downloads.js';
+import { initPoses } from './poses.js';
 import sky from './sky.json';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,9 +13,9 @@ window.__pgReady = true;
 const isHome = Boolean(document.querySelector('[data-opening]'));
 
 const HOW = [
-  { title: 'Your camera sees you', body: 'Keel reads frames from the camera you already use. You can pause it at any moment. Each frame is measured, then discarded.' },
+  { title: 'Your camera sees you', body: 'Care Up reads frames from the camera you already use. You can pause it at any moment. Each frame is measured, then discarded.' },
   { title: 'Points on shoulders and head', body: 'An on-device pose model places points on shoulders, head and hips. The engine works from those points, and the lines on screen show what it measured.' },
-  { title: 'One gentle cue', body: 'When a lean holds for 30 seconds, Keel says so once, then waits until you move before it speaks again.' },
+  { title: 'One gentle cue', body: 'When a lean holds for 30 seconds, Care Up says so once, then waits until you move before it speaks again.' },
   { title: 'Pictures stay on the device', body: 'Camera pictures are not saved or sent. The privacy page sets out what stays on the device and what leaves it.' },
 ];
 
@@ -23,7 +24,7 @@ function initNavTheme() {
   const nav = document.querySelector('[data-nav]');
   if (!nav || !isHome) return;
   const zones = [
-    ['.approach', 'paper'], ['#keel', 'keel'], ['#sunfold', 'plum'], ['.how', 'paper'],
+    ['.approach', 'paper'], ['#keel', 'keel'], ['#sunfold', 'plum'], ['.poses', 'paper'], ['.how', 'paper'],
     ['.line', 'paper'], ['.devices', 'paper'], ['.download', 'paper'],
     ['.faq', 'paper'],
   ];
@@ -209,6 +210,8 @@ if (!reduceMotion && isHome) document.documentElement.classList.add('motion-on')
 if (import.meta.env.DEV) window.__ScrollTrigger = ScrollTrigger;
 // Pinned sections must be created in page order so each one accounts for the pins above it.
 initDownloads();
+initPoses();
+window.addEventListener('poses:resized', () => ScrollTrigger.refresh());
 const pinHow = initHow();
 if (isHome) {
   initOpening();

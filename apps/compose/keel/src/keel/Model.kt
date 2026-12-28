@@ -17,12 +17,16 @@ import kotlin.math.abs
     val reminderCount get() = reminders.values.sum()
 }
 @Serializable data class PastSession(val start: Double? = null, val end: Double? = null, val trackedSeconds: Double = 0.0, val reminders: Int = 0, val segments: List<Segment> = emptyList())
+@Serializable data class DayTotal(val day: String, val tracked: Double, val past: Double)
+@Serializable data class PartTotal(val check: String, val past: Double, val reminders: Int)
+/** One week, counted by the engine helper, with the finished page for saving. */
+@Serializable data class WeekReport(val start: String, val end: String, val days: List<DayTotal>, val parts: List<PartTotal>, val tracked: Double, val longest: Double, val level: Double? = null, val reminders: Int, val summary: String, val tip: String? = null, val page: String)
 @Serializable private data class StateMessage(val engineState: String, val tracking: String, val calibrationProgress: Double? = null, val checks: Map<String, Check> = emptyMap(), val failure: String? = null, val session: Session)
 
 enum class Part(val id: String, val label: String, val unit: String, val word: String, val advice: String) {
     Shoulders("shoulder_tilt", "Shoulders", "from even", "Leaning", "One shoulder has dropped. Let them both settle."),
     Head("lateral_head_tilt", "Head", "tilt", "Tilted", "Your head is tipped to one side. Let it float back up."),
-    Height("slouch", "Height", "against the height you taught Keel", "Low", "You have sunk below your usual height. Grow a little taller."),
+    Height("slouch", "Height", "against the height you taught ${AppInfo.keel}", "Low", "You have sunk below your usual height. Grow a little taller."),
     Trunk("trunk_lean", "Trunk", "from even", "Leaning", "You are leaning to one side. Find the middle of your chair.");
 
     /** The engine's height figure is in points of shoulder width, which means nothing to a reader. */
@@ -30,12 +34,12 @@ enum class Part(val id: String, val label: String, val unit: String, val word: S
 }
 
 enum class Phase { Welcome, NoCamera, Starting, Calibrating, CalibrationFailed, Watching, Paused, Ended, EngineStopped }
-enum class Tab(val label: String) { Now("Now"), History("History"), Setup("Set up") }
+enum class Tab(val label: String) { Now("Now"), History("History"), Report("Report"), Setup("Settings") }
 
 @OptIn(ExperimentalSerializationApi::class)
 private val json = Json { ignoreUnknownKeys = true; namingStrategy = JsonNamingStrategy.SnakeCase; coerceInputValues = true }
 
-class Model(private val notify: (String, String) -> Unit) {
+class Model(val license: License, private val connect: (receive: (String, JsonObject) -> Unit, gone: () -> Unit) -> Link = { receive, gone -> Engine("keel", receive, gone) }, private val notify: (String, String) -> Unit) {
     private val store = Store("keel")
     var phase by mutableStateOf(Phase.Welcome); private set
     var progress by mutableStateOf(0.0); private set
@@ -43,6 +47,7 @@ class Model(private val notify: (String, String) -> Unit) {
     var checks by mutableStateOf(mapOf<String, Check>()); private set
     var session by mutableStateOf(Session()); private set
     var history by mutableStateOf(listOf<PastSession>()); private set
+    var reports by mutableStateOf(listOf<WeekReport>()); private set
     /** Smoothed signed angles for drawing. Positive: the person's own right side is lower, which is the right of a mirror image. */
     var lean by mutableStateOf(0.0); private set
     var headLean by mutableStateOf(0.0); private set
@@ -54,9 +59,15 @@ class Model(private val notify: (String, String) -> Unit) {
     private var widget by mutableStateOf(store.get("widget", true))
     var widgetOn get() = widget; set(value) { widget = value; store.set("widget", value) }
 
-    private var engine: Engine? = null
+    private var sense by mutableStateOf(store.get("sensitivity", 30))
+    /** Percent. How small a lean counts; the engine turns it into limits. */
+    var sensitivity get() = sense; set(value) { if (value != sense) { sense = value; store.set("sensitivity", value); engine?.send("sensitivity", "percent" to value) } }
+
+    private var engine: Link? = null
+    private var finished = false                 // the engine has saved its session and cannot start another
     private var failure = ""
     private var opening: String? = null          // command to send once the camera is on
+    private var wanted = "start"                 // the command the camera was last turned on for
     private var candidate: Pair<Part?, Long>? = null
     private var refreshed = 0L
     private var lastState = 0L
@@ -65,11 +76,15 @@ class Model(private val notify: (String, String) -> Unit) {
     val cameraOn get() = phase in listOf(Phase.Starting, Phase.Calibrating, Phase.Watching)
     val canPause get() = phase in listOf(Phase.Calibrating, Phase.Watching, Phase.Paused)
 
-    init { openEngine(); engine?.send("history") }
+    init { openEngine(); askHistory() }
 
     fun begin() {
+        // "Try again" in a session that is already running carries on with it, trial over or not.
+        if (phase == Phase.NoCamera && wanted != "start") { startCamera(wanted); return }
+        if (phase == Phase.CalibrationFailed && session.start != null) { startCamera("recalibrate"); return }
+        if (!license.mayStart()) return
         if (phase == Phase.Ended) quit()             // still saving the last session, and cannot start again
-        if (engine == null) { openEngine(); engine?.send("history") }
+        if (engine == null) { openEngine(); askHistory() }
         if (engine == null) return
         session = Session(); checks = emptyMap(); flagged = null
         startCamera("start")
@@ -101,12 +116,19 @@ class Model(private val notify: (String, String) -> Unit) {
         engine?.send("stop")
     }
 
+    /** Sessions and weeks again, since the sensitivity decides which leans they show. */
+    fun askHistory() {
+        if (engine == null && phase == Phase.Ended) openEngine()
+        engine?.send("history", "name" to AppInfo.keel)
+    }
+
     fun quit() { engine?.close(); engine = null }
 
     private fun camera(on: Boolean) = engine?.send("camera", "on" to on, "rate" to 10)
 
     private fun startCamera(command: String) {
         opening = command
+        wanted = command
         progress = 0.0
         phase = Phase.Starting
         camera(true)
@@ -114,7 +136,9 @@ class Model(private val notify: (String, String) -> Unit) {
 
     private fun openEngine() {
         engineReady = false
-        engine = runCatching { Engine("keel", ::receive) { engine = null; settle(); phase = Phase.EngineStopped } }.getOrElse { phase = Phase.EngineStopped; null }
+        finished = false
+        engine = runCatching { connect(::receive) { engine = null; settle(); phase = Phase.EngineStopped } }.getOrElse { phase = Phase.EngineStopped; null }
+        engine?.send("sensitivity", "percent" to sense)
     }
 
     private fun receive(type: String, message: JsonObject) {
@@ -136,10 +160,11 @@ class Model(private val notify: (String, String) -> Unit) {
             "slept" -> if (phase == Phase.Watching || phase == Phase.Calibrating) togglePause()
                 else if (phase == Phase.Starting) { opening = null; camera(false); phase = Phase.NoCamera }
             "reminder" -> Part.entries.find { it.id == message["check"]!!.jsonPrimitive.content }?.let { if (phase == Phase.Watching && remindersOn) notify(it.word, it.advice) }
-            "summary" -> { session = json.decodeFromJsonElement(message["session"]!!); engine?.send("history") }
+            "summary" -> { session = json.decodeFromJsonElement(message["session"]!!); finished = true; askHistory() }
             "history" -> {
-                history = json.decodeFromJsonElement<List<PastSession>>(message["rows"]!!).filter { it.trackedSeconds >= 1 }.reversed()
-                if (phase == Phase.Ended) quit()      // a stopped engine cannot start again
+                history = json.decodeFromJsonElement<List<PastSession>>(message["rows"]!!).reversed()
+                reports = json.decodeFromJsonElement(message["reports"]!!)
+                if (finished) { quit(); finished = false }
             }
         }
     }
@@ -158,7 +183,7 @@ class Model(private val notify: (String, String) -> Unit) {
         when (message.engineState) {
             "calibrating" -> phase = Phase.Calibrating
             "running" -> phase = Phase.Watching
-            "idle" -> if (message.failure != null) { failure = message.failure; phase = Phase.CalibrationFailed; camera(false) }
+            "idle" -> if (message.failure != null) { failure = message.failure; session = message.session; phase = Phase.CalibrationFailed; camera(false) }
         }
         if (!isLive) { settle(); return }
         lean = smooth(lean, fresh[Part.Shoulders.id]?.displayAngleDeg)
@@ -175,7 +200,7 @@ class Model(private val notify: (String, String) -> Unit) {
     private fun settle() { lean = 0.0; headLean = 0.0; flagged = null; candidate = null }
 
     val word get() = when (phase) {
-        Phase.Welcome -> "Keel"
+        Phase.Welcome -> AppInfo.keel
         Phase.NoCamera -> "No camera"
         Phase.Starting -> "One moment"
         Phase.Calibrating -> "Sit as usual"
@@ -187,21 +212,21 @@ class Model(private val notify: (String, String) -> Unit) {
     }
 
     val sentence get() = when (phase) {
-        Phase.Welcome -> "Keel watches how you sit and speaks up only when a lean lasts. The video stays on this computer and is never saved."
+        Phase.Welcome -> "${AppInfo.keel} watches how you sit and speaks up only when a lean lasts. The video stays on this computer and is never saved."
         Phase.NoCamera -> "Connect a camera, or close the app that is using it. Windows may also be blocking it: look in Settings, under Privacy, Camera."
         Phase.Starting -> "Turning on the camera."
-        Phase.Calibrating -> if (!engineReady) "Getting ready. The first time can take half a minute." else if (tracking == "ok") "Keel is learning your usual position. Five seconds is enough." else lost
+        Phase.Calibrating -> if (!engineReady) "Getting ready. The first time can take half a minute." else if (tracking == "ok") "${AppInfo.keel} is learning your usual position. Five seconds is enough." else lost
         Phase.CalibrationFailed -> lost
         Phase.Paused -> "The camera is off. Nothing is being measured."
-        Phase.Ended -> if (session.tracked < 1) "Nothing was measured this time." else "Keel watched for ${spell(session.tracked)}. The camera is off."
-        Phase.EngineStopped -> "The part of Keel that measures posture closed unexpectedly. Your earlier sessions are safe."
+        Phase.Ended -> if (session.tracked < 1) "Nothing was measured this time." else "${AppInfo.keel} watched for ${spell(session.tracked)}. The camera is off."
+        Phase.EngineStopped -> "The part of ${AppInfo.keel} that measures posture closed unexpectedly. Your earlier sessions are safe."
         Phase.Watching -> if (tracking == "ok") flagged?.advice ?: "You are close to even. Nothing to do." else lost
     }
 
     private val lost get() = when (if (phase == Phase.CalibrationFailed) failure else tracking) {
         "camera_error" -> "The camera stopped sending pictures. Check that it is connected."
         "low_visibility" -> "Your head and shoulders are hard to make out. More light in front of you helps."
-        else -> if (phase == Phase.Watching) "Your head and shoulders need to be in view. Measuring starts again when you are back." else "Keel needs to see your head and shoulders. Move back a little, or tilt the screen."
+        else -> if (phase == Phase.Watching) "Your head and shoulders need to be in view. Measuring starts again when you are back." else "${AppInfo.keel} needs to see your head and shoulders. Move back a little, or tilt the screen."
     }
 
     val widgetLine: String get() {

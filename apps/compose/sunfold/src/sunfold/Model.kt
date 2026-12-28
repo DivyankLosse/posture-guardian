@@ -34,8 +34,8 @@ enum class Trouble { NoCamera, Engine }
 private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 private fun now() = System.nanoTime() / 1e9
 
-/** [connect] opens whatever does the work behind the app. [checksPoses] is false where there is no pose checking yet. */
-class Model(val checksPoses: Boolean, private val prefs: Prefs, private val speaker: Voice, private val reminders: Reminders?, private val awake: (Boolean) -> Unit, private val connect: (receive: (String, JsonObject) -> Unit, gone: () -> Unit) -> Link) {
+/** [connect] opens whatever does the work behind the app. [checksPoses] is false where there is no pose checking yet, and [license] null where there is no trial. */
+class Model(val checksPoses: Boolean, private val prefs: Prefs, private val speaker: Voice, private val reminders: Reminders?, private val awake: (Boolean) -> Unit, val license: License?, private val connect: (receive: (String, JsonObject) -> Unit, gone: () -> Unit) -> Link) {
     var library by mutableStateOf<Library?>(null); private set
     var log by mutableStateOf(listOf<LogRow>()); private set
     var page by mutableStateOf(Page.Week)
@@ -77,6 +77,7 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
     private var nextAt = 0.0
     private var lastTick = now()
     private var leaving = false
+    private var underway = false      // a practice that has begun is never cut off
 
     val poseId get() = plan.getOrNull(index)
     val pose get() = poseId?.let { library?.poses?.get(it) }
@@ -88,20 +89,22 @@ class Model(val checksPoses: Boolean, private val prefs: Prefs, private val spea
     init { openEngine() }
 
     fun begin(poses: List<String>, day: Int? = null) {
-        if (poses.isEmpty() || library == null) return
+        if (poses.isEmpty() || library == null || license?.mayStart() == false) return
         if (engine == null) openEngine()
-        plan = poses; index = 0; planDay = day; total = 0.0; completedPoses = 0; held = 0.0; live = null; trouble = null; swapped = false; opening = false
+        plan = poses; index = 0; planDay = day; total = 0.0; completedPoses = 0; held = 0.0; live = null; trouble = null; swapped = false; opening = false; underway = false
         engine?.send("begin")
         stage = Stage.Setup
         if (engine == null) trouble = Trouble.Engine
     }
 
     fun start() {
+        if (!underway && license?.mayStart() == false) return
         trouble = null
         if (withCamera) { opening = true; camera(true) } else go()
     }
 
     private fun go() {
+        underway = true
         awake(true)
         lastTick = now()
         if (stage == Stage.Paused) { seenSince = null; live = null; stage = Stage.Ready } else open(index)     // get back into the pose first; the seconds already held are kept

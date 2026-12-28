@@ -16,7 +16,7 @@ final class WidgetPanel: NSPanel {
         hasShadow = false
         hidesOnDeactivate = false
         isMovableByWindowBackground = true
-        title = "Keel widget"
+        title = "\(AppInfo.keel) widget"
         contentView = NSHostingView(rootView: Widget(model: model, resize: { [weak self] in self?.resize(open: $0) }, openMain: openMain))
         let saved = UserDefaults.standard.string(forKey: "widgetHome").map(NSPointFromString)
         if let saved, NSScreen.screens.contains(where: { $0.visibleFrame.contains(NSPoint(x: saved.x + 46, y: saved.y - 46)) }) { home = saved }
@@ -65,7 +65,7 @@ private struct Widget: View {
             if open {
                 HStack(spacing: 8) {
                     if model.canPause { Button(model.phase == .paused ? "Resume" : "Pause") { model.togglePause() }.buttonStyle(Wide(filled: true)) }
-                    Button("Open Keel") { openMain(); toggle() }.buttonStyle(Wide(filled: !model.canPause))
+                    Button("Open \(AppInfo.keel)") { openMain(); toggle() }.buttonStyle(Wide(filled: !model.canPause))
                 }
             }
         }
@@ -76,7 +76,7 @@ private struct Widget: View {
         .floatingGlass(in: .rect(cornerRadius: open ? 30 : 40), interactive: true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onExitCommand { if open { toggle() } }
-        .contextMenu { Button("Open Keel", action: openMain); Button("Hide Widget") { model.widgetOn = false } }
+        .contextMenu { Button("Open \(AppInfo.keel)", action: openMain); Button("Hide Widget") { model.widgetOn = false } }
     }
     private func toggle() {
         if !open { resize(true) }

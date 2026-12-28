@@ -7,7 +7,7 @@ struct KeelApp: App {
     @State private var model = Model()
 
     var body: some Scene {
-        Window("Keel", id: "main") {
+        Window(AppInfo.keel, id: "main") {
             MainWindow(model: model).onAppear { delegate.attach(model) }.modifier(Opener(delegate: delegate))
         }
         .windowStyle(.hiddenTitleBar)
@@ -16,7 +16,7 @@ struct KeelApp: App {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Session") {
                 Button(model.phase == .paused ? "Resume" : "Pause") { model.togglePause() }.keyboardShortcut("p", modifiers: [.command, .shift]).disabled(!model.canPause)
-                Button("Teach Keel Your Usual Position") { model.recalibrate() }.keyboardShortcut("r").disabled(!model.canPause)
+                Button("Teach \(AppInfo.keel) Your Usual Position") { model.recalibrate() }.keyboardShortcut("r").disabled(!model.canPause)
                 Button("End Session") { model.end() }.keyboardShortcut("e").disabled(!model.canPause)
                 Divider()
                 ForEach(Array(Model.Tab.allCases.enumerated()), id: \.element) { i, tab in
@@ -28,11 +28,11 @@ struct KeelApp: App {
             Text(model.word)
             if model.canPause { Button(model.phase == .paused ? "Resume" : "Pause") { model.togglePause() } }
             Toggle("Floating Widget", isOn: $model.widgetOn)
-            Button("Open Keel") { delegate.showMain() }
+            Button("Open \(AppInfo.keel)") { delegate.showMain() }
             Divider()
-            Button("Quit Keel") { NSApp.terminate(nil) }
+            Button("Quit \(AppInfo.keel)") { NSApp.terminate(nil) }
         } label: {
-            Image(systemName: model.flagged != nil ? "circle.lefthalf.filled.inverse" : "circle.bottomhalf.filled").accessibilityLabel("Keel, \(model.word)")
+            Image(systemName: model.flagged != nil ? "circle.lefthalf.filled.inverse" : "circle.bottomhalf.filled").accessibilityLabel("\(AppInfo.keel), \(model.word)")
         }
     }
 }

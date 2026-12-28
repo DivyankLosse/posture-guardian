@@ -58,18 +58,20 @@ The Mac apps from `apps/apple/dist/*.app` were started directly with `DATA_FOLDE
 
 | File | What it shows | Processing |
 |---|---|---|
-| `public/media/screens/keel-dial.webp` | Keel's real floating dial window (184 × 184 px capture). | Lossless WebP, not resized or retouched. |
+| `public/media/screens/keel-dial.webp` | Care Up's real floating dial window (184 × 184 px capture). | Lossless WebP, not resized or retouched. |
 | `public/media/screens/sunfold-first-meeting.webp` | Sunfold's real first screen at dusk, with the app's own "Test pictures, not your camera" tag. | Resized to 1600 px wide, WebP q82. |
-| `assets-src/captures/keel-camera-off-dark.png` → `public/media/screens/keel-camera-off-dark.webp` | Keel's Now screen in dark mode before the camera starts, captured from the running app. | Resized to 1240 px wide, WebP q82. Shown on the screens line on the home page. |
+| `assets-src/captures/keel-camera-off-dark.png` → `public/media/screens/keel-camera-off-dark.webp` | Care Up's Now screen in dark mode before the camera starts, captured from the running 0.2.0 app on 28 December 2026. | 1240 px wide, WebP q86. Shown on the screens line on the home page. |
 
-Not captured: any state that needs clicking inside the apps (camera on with a test picture, history, set-up, a Sunfold hold). The window-control permission for that was requested once and timed out without an answer.
+`sunfold-week.webp`, `sunfold-week-dark.webp`, `sunfold-pose.webp`, `sunfold-hold.webp` and `sunfold-finish.webp` were taken the same way on the same day, with a made-up name. `sunfold-iphone.webp` joins four screens from the iPhone simulator.
+
+`keel-leaning-dark.webp`, `keel-leaning-light.webp` and `keel-report.webp` were captured the same way on 28 December 2026 (1240 px wide, WebP q86). The leaning windows read a still test picture; the report shows made-up sample sessions, and its caption says so.
 
 ## Made for the site
 
 | File | How |
 |---|---|
 | `public/favicon.svg` | Hand-written SVG: ink square, ember horizon line, sun dot |
-| `public/og.png` | ImageMagick, from the real `keel-leaning-light` screenshot plus the site name |
+| `public/og.png` | An HTML page rendered at 1200 × 630 from the real `keel-leaning-light` and `sunfold-week-dark` screenshots |
 
 The fonts ship as TTF: converting them to WOFF2 with `ttf2woff2` was blocked
 in this session, so that is still to do before launch.

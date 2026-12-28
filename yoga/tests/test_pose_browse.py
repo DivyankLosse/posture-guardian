@@ -25,7 +25,7 @@ def test_filter_poses_by_strength():
     
     filtered = filter_poses(poses_list, category="strength", query="")
     
-    assert len(filtered) == 10
+    assert len(filtered) == 12
     assert filtered[0].pose_id == "downward_dog"
     assert filtered[1].pose_id == "plank_pose"
 

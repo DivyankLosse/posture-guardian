@@ -9,5 +9,6 @@ let package = Package(
         .target(name: "Core", swiftSettings: settings),
         .executableTarget(name: "Keel", dependencies: ["Core"], swiftSettings: settings),
         .executableTarget(name: "Sunfold", dependencies: ["Core"], swiftSettings: settings),
+        .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: settings),
     ]
 )

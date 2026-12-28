@@ -28,7 +28,7 @@ struct PracticeScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { model.stop() } label: { Label("Back", systemImage: "chevron.left").frame(height: 36).contentShape(.rect) }.buttonStyle(.plain).keyboardShortcut(.cancelAction).padding(.bottom, 18)
                 Text("Make some room").font(.title(62)).fixedSize().accessibilityAddTraits(.isHeader)
-                Text("\(model.index == 0 ? "First" : "Next") is \(model.pose?.title ?? ""). \(model.withCamera ? model.pose?.hint ?? "Step back until your whole body is in view." : "Sunfold keeps time. It will not check your pose.")")
+                Text("\(model.index == 0 ? "First" : "Next") is \(model.pose?.title ?? ""). \(model.withCamera ? model.pose?.hint ?? "Step back until your whole body is in view." : "\(AppInfo.sunfold) keeps time. It will not check your pose.")")
                     .font(.title(22)).lineSpacing(4).frame(width: 400, alignment: .leading).fixedSize(horizontal: false, vertical: true).padding(.top, 10).padding(.bottom, 26)
                 row("Check my pose with the camera", "Pictures stay on this Mac and are never saved.", $model.withCamera)
                 row("Speak to me", "Pose names, corrections and the last seconds, aloud.", $model.voice)
@@ -52,11 +52,11 @@ struct PracticeScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             switch trouble {
             case .denied:
-                Text("Sunfold is not allowed to use the camera. Allow it in System Settings, or turn the camera off above and follow the timer.")
+                Text("\(AppInfo.sunfold) is not allowed to use the camera. Allow it in System Settings, or turn the camera off above and follow the timer.")
                 Button("Open System Settings") { CameraFeed.openSystemSettings() }
             case .noCamera: Text("No camera was found. Connect one, or turn the camera off above and follow the timer.")
             case .engine:
-                Text("The part of Sunfold that checks poses closed unexpectedly. Poses you finished are saved.")
+                Text("The part of \(AppInfo.sunfold) that checks poses closed unexpectedly. Poses you finished are saved.")
                 Button("Restart it") { model.reopenEngine() }
             }
         }

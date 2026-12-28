@@ -1,5 +1,6 @@
 package sunfold
 
+import core.AppInfo
 import core.Art
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,7 +14,7 @@ import java.time.format.FormatStyle
     @Serializable data class Page(val title: String, val text: String = "", val button: String = "", val options: List<Option> = emptyList(), val refused: String = "", val name: String = "", val email: String = "", val wrong: String = "", val care: String = "")
     @Serializable data class Choice(val title: String, val options: List<String>)
     @Serializable data class About(val title: String, val text: String, val age: Choice, val gender: Choice)
-    companion object { val all: Questions by lazy { Json { ignoreUnknownKeys = true }.decodeFromString(Art.read("onboarding.json")!!.decodeToString()) } }
+    companion object { val all: Questions by lazy { Json { ignoreUnknownKeys = true }.decodeFromString(Art.read("onboarding.json")!!.decodeToString().replace("Sunfold", AppInfo.sunfold)) } }
 }
 
 private val email = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
@@ -59,5 +60,5 @@ fun Model.planned(profile: Profile): String {
     val week = library.programmes.firstOrNull { it.id == profile.week } ?: library.programmes.first()
     return (if (library.completed.isEmpty()) "${week.title}. ${week.blurb}" else "You carry on with ${library.programme.title}, where you left off.") +
         (if (profile.pace < 1) " Your holds start shorter. You can lengthen them in your profile." else "") +
-        (profile.reminder?.let { " Sunfold will remind you at ${clock(it)}." } ?: "")
+        (profile.reminder?.let { " ${AppInfo.sunfold} will remind you at ${clock(it)}." } ?: "")
 }

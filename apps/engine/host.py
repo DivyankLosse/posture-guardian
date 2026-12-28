@@ -37,6 +37,7 @@ for _name in ("matplotlib", "matplotlib.pyplot"):
 
 import numpy as np  # noqa: E402
 
+import desk_report  # noqa: E402
 import offline  # noqa: E402
 from common.paths import align_data_path, poise_data_path, resource_path  # noqa: E402
 
@@ -83,6 +84,12 @@ class Keel:
             pose_extractor=extractor,
         )
         self.engine.register_alert_callback(self._on_alert)
+        self._limits = self.engine._config["thresholds"]
+        self._be(desk_report.SENSITIVITY)
+
+    def _be(self, percent):
+        self._shortest = desk_report.shortest(percent)
+        self.engine._config["thresholds"] = desk_report.scaled(self._limits, percent)     # read again for every picture
 
     def _on_alert(self, event):
         if event.deviation_type not in self._hidden:
@@ -98,7 +105,7 @@ class Keel:
             "untracked": summary["untracked_seconds"],
             "reminders": {k: v["alert_count"] for k, v in shown.items() if v["alert_count"]},
             "longest": max((v["longest_alert_duration"] for v in shown.values()), default=0),
-            "segments": [s for s in summary["segments"] if s["check"] not in self._hidden],
+            "segments": desk_report.clean([s for s in summary["segments"] if s["check"] not in self._hidden], self._shortest),
         }
 
     def _state(self, now):
@@ -132,16 +139,29 @@ class Keel:
         elif name == "stop":
             self.engine.stop(now)
             send("summary", session=self._session(now))
+        elif name == "sensitivity":
+            self._be(message["percent"])
         elif name == "history":
             from src.analytics.session import read_session_records
-            rows = [vars(r) for r in read_session_records(poise_data_path("session_history.jsonl")) if r.tracked_seconds >= 1][-60:]
-            for row in rows:
-                row["checks"] = {k: v for k, v in row["checks"].items() if k not in self._hidden}
-                row["segments"] = [s for s in row["segments"] if s["check"] not in self._hidden]
-                row["reminders"] = sum(v.get("alert_count", 0) for v in row["checks"].values())
-            send("history", rows=rows)
+            rows = [vars(r) for r in read_session_records(poise_data_path("session_history.jsonl")) if (r.tracked_seconds or 0) >= 1]
+            rows = [row for row in map(self._past, rows) if row]
+            # The finished pages go along, because the app closes this process as soon as an ended session is saved.
+            reports = desk_report.weeks(rows, now)
+            for report in reports:
+                report["page"] = desk_report.page(report, message.get("name", ""))
+            send("history", rows=rows[-60:], reports=reports)
         else:
             raise ValueError(f"unknown command {name}")
+
+    def _past(self, row):
+        """A saved session as the lists show it. None for a damaged one, so it cannot hide the others."""
+        try:
+            row["checks"] = {k: v for k, v in row["checks"].items() if k not in self._hidden}
+            row["segments"] = desk_report.clean([s for s in row["segments"] if s["check"] not in self._hidden], self._shortest)
+            row["reminders"] = sum(v.get("alert_count", 0) for v in row["checks"].values())
+            return row if all(s["start"] <= s["end"] for s in row["segments"]) else None
+        except (AttributeError, KeyError, TypeError):
+            return None
 
     def close(self, now):
         self.engine.stop(now)

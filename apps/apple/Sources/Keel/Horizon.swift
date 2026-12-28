@@ -75,13 +75,13 @@ struct Horizon: View {
             }
             Rectangle().fill(KeelColor.ember).frame(width: w * 1.6, height: 2.5).offset(x: -w * 0.3, y: y - 1)
             Text(model.word)
-                .font(.keel(min(148, w * 0.098) * (model.word.count > 7 ? 0.56 : 1), .medium))
+                .font(.keel(min(148, w * 0.098) * (model.word.count > 7 ? 0.56 : model.phase == .welcome ? 0.86 : 1), .medium))     // the app name is longer and has a descender
                 .kerning(-3)
                 .foregroundStyle(KeelColor.ink)
                 .fixedSize()
                 .contentTransition(.opacity)
                 .frame(height: 10, alignment: .bottomLeading)
-                .offset(x: 44, y: y - (model.word.count > 7 ? 14 : 2) )
+                .offset(x: 44, y: y - (model.word.count > 7 || model.phase == .welcome ? 14 : 2) )
         }
     }
 }

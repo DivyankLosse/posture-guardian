@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 320" width="290" height="320" role="img" aria-label="Legs Up the Wall (Viparita Karani), line figure.">
+  <rect width="290" height="320" fill="#211E1A"/>
+  <line x1="20" y1="252" x2="270" y2="252" stroke="#3A352F" stroke-width="1.5"/>
+  <g fill="none" stroke="#9C9689" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="50" y1="240" x2="75" y2="246"/>
+    <line x1="75" y1="246" x2="100" y2="246"/>
+    <line x1="125" y1="238" x2="128" y2="178"/>
+    <line x1="128" y1="178" x2="131" y2="118"/>
+    <line x1="50" y1="240" x2="125" y2="238"/>
+    <circle cx="22" cy="241" r="17"/>
+  </g>
+  <g fill="#C9A227">
+    <circle cx="131" cy="118" r="5"/>
+    <circle cx="125" cy="238" r="5"/>
+    <circle cx="128" cy="178" r="5"/>
+    <circle cx="50" cy="240" r="5"/>
+  </g>
+</svg>

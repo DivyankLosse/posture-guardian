@@ -257,7 +257,7 @@ private struct PlacePhone: View {
             Rectangle().fill(SunfoldColor.line).frame(height: 1)
             // Says plainly what is missing until the pose checks run on phones.
             Text("Camera checks are not ready on phones yet").font(.body.weight(.medium)).padding(.top, 14)
-            Text("Sunfold keeps time and does not check your pose. The camera stays off.").font(.footnote).foregroundStyle(SunfoldColor.ink2).padding(.top, 3)
+            Text("\(AppInfo.sunfold) keeps time and does not check your pose. The camera stays off.").font(.footnote).foregroundStyle(SunfoldColor.ink2).padding(.top, 3)
         } action: { Button("Start") { Task { await model.start() } }.buttonStyle(Wide()) }
         .overlay(alignment: .topLeading) { GlassButton(icon: "chevron.left", label: "Back", size: 44) { model.stop() }.padding(.leading, 16).padding(.top, 8) }
     }

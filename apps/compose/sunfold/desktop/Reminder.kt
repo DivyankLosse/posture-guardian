@@ -1,5 +1,6 @@
 package sunfold
 
+import core.AppInfo
 import core.Art
 import core.Store
 import core.folder
@@ -13,9 +14,10 @@ import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
+private const val PROGRAM = "reminder-program"
 private const val TASK = "Sunfold reminder"      // the uninstaller removes it by this name
 
-/** Windows starts Sunfold.exe --remind once a day, which shows one notice and leaves. Other systems have no reminder here. */
+/** Windows starts the app with --remind once a day, which shows one notice and leaves. Other systems have no reminder here. */
 fun reminders(): Reminders? = if (windows) WindowsReminders else if (System.getenv("DATA_FOLDER") != null) object : Reminders { override fun set(minutes: Int?, name: String, done: (Boolean) -> Unit) = done(true) } else null
 
 private object WindowsReminders : Reminders {
@@ -32,11 +34,11 @@ private object WindowsReminders : Reminders {
     }
 
     private fun create(minutes: Int): Boolean {
-        val program = ProcessHandle.current().info().command().orElse(null)?.takeIf { it.endsWith("Sunfold.exe", true) } ?: return false
+        val program = ProcessHandle.current().info().command().orElse(null)?.takeIf { it.endsWith("${AppInfo.sunfold}.exe", true) } ?: return false
         val file = File(folder("sunfold"), "reminder.xml")
         // A file instead of options: only this way does it also run on battery, and after the computer was asleep at that time.
         file.writeBytes(byteArrayOf(-1, -2) + taskFile(program, minutes, "${System.getenv("USERDOMAIN")}\\${System.getenv("USERNAME")}").toByteArray(Charsets.UTF_16LE))
-        return try { run("/Create", "/F", "/TN", TASK, "/XML", file.path) } finally { file.delete() }
+        return try { run("/Create", "/F", "/TN", TASK, "/XML", file.path).also { if (it) Store("sunfold").text(PROGRAM, program) } } finally { file.delete() }
     }
 }
 
@@ -50,11 +52,18 @@ fun taskFile(program: String, minutes: Int, user: String) = """<?xml version="1.
 </Task>
 """
 
-/** What Windows starts once a day: a notice by the clock that opens Sunfold when pressed. */
+/** An update can move or rename the program that the daily reminder starts, so it is set again when that has happened. */
+fun keepReminder(model: Model) {
+    val program = ProcessHandle.current().info().command().orElse(null)
+    val profile = model.profile ?: return
+    if (windows && profile.reminder != null && Store("sunfold").text(PROGRAM) != program) model.remind(profile.reminder, profile.name) {}
+}
+
+/** What Windows starts once a day: a notice by the clock that opens the app when pressed. */
 fun showReminder() {
     val profile = Profile.read(Store("sunfold").text("profile"))
     if (profile?.reminder == null || !SystemTray.isSupported()) return
-    val icon = TrayIcon(Toolkit.getDefaultToolkit().createImage(Art.read("icon.png")!!), "Sunfold").apply { isImageAutoSize = true }
+    val icon = TrayIcon(Toolkit.getDefaultToolkit().createImage(Art.read("icon.png")!!), AppInfo.sunfold).apply { isImageAutoSize = true }
     icon.addActionListener { ProcessHandle.current().info().command().ifPresent { ProcessBuilder(it).start() }; SystemTray.getSystemTray().remove(icon) }
     SystemTray.getSystemTray().add(icon)
     icon.displayMessage(reminderTitle(profile.name), REMINDER_TEXT, TrayIcon.MessageType.NONE)

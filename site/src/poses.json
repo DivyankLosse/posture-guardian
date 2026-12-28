@@ -1,0 +1,767 @@
+[
+ {
+  "id": "mountain_pose",
+  "name": "Mountain Pose",
+  "sanskrit": "Tadasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Left leg",
+   "Right leg",
+   "Shoulders"
+  ]
+ },
+ {
+  "id": "tree_pose",
+  "name": "Tree Pose",
+  "sanskrit": "Vrksasana",
+  "category": "balance",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Standing leg",
+   "Raised foot",
+   "Arms"
+  ]
+ },
+ {
+  "id": "warrior_two",
+  "name": "Warrior II",
+  "sanskrit": "Virabhadrasana II",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Front knee",
+   "Back leg",
+   "Arms"
+  ]
+ },
+ {
+  "id": "triangle_pose",
+  "name": "Triangle",
+  "sanskrit": "Trikonasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Front leg",
+   "Back leg",
+   "Top arm"
+  ]
+ },
+ {
+  "id": "chair_pose",
+  "name": "Chair Pose",
+  "sanskrit": "Utkatasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Knees",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "warrior_one",
+  "name": "Warrior I",
+  "sanskrit": "Virabhadrasana I",
+  "category": "standing",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Back leg",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "downward_dog",
+  "name": "Downward Dog",
+  "sanskrit": "Adho Mukha Svanasana",
+  "category": "strength",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Arms and back",
+   "Legs",
+   "Hips"
+  ]
+ },
+ {
+  "id": "plank_pose",
+  "name": "Plank",
+  "sanskrit": "Phalakasana",
+  "category": "strength",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Body line",
+   "Legs",
+   "Arms"
+  ]
+ },
+ {
+  "id": "cobra_pose",
+  "name": "Cobra",
+  "sanskrit": "Bhujangasana",
+  "category": "backbend",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Chest",
+   "Elbows",
+   "Legs"
+  ]
+ },
+ {
+  "id": "childs_pose",
+  "name": "Child's Pose",
+  "sanskrit": "Balasana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Knees",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "bridge_pose",
+  "name": "Bridge",
+  "sanskrit": "Setu Bandhasana",
+  "category": "backbend",
+  "level": "beginner",
+  "hold": 25,
+  "watches": [
+   "Hips",
+   "Knees",
+   "Shins"
+  ]
+ },
+ {
+  "id": "standing_forward_fold",
+  "name": "Standing Forward Fold",
+  "sanskrit": "Uttanasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Legs",
+   "Fold",
+   "Torso"
+  ]
+ },
+ {
+  "id": "seated_forward_fold",
+  "name": "Seated Forward Fold",
+  "sanskrit": "Paschimottanasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Legs",
+   "Fold",
+   "Arms"
+  ]
+ },
+ {
+  "id": "low_lunge",
+  "name": "Low Lunge",
+  "sanskrit": "Anjaneyasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 25,
+  "watches": [
+   "Front knee",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "warrior_three",
+  "name": "Warrior III",
+  "sanskrit": "Virabhadrasana III",
+  "category": "balance",
+  "level": "intermediate",
+  "hold": 15,
+  "watches": [
+   "Standing leg",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "boat_pose",
+  "name": "Boat Pose",
+  "sanskrit": "Navasana",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Legs",
+   "V shape",
+   "Arms"
+  ]
+ },
+ {
+  "id": "bow_pose",
+  "name": "Bow Pose",
+  "sanskrit": "Dhanurasana",
+  "category": "backbend",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Chest",
+   "Knees",
+   "Thighs"
+  ]
+ },
+ {
+  "id": "high_lunge",
+  "name": "High Lunge",
+  "sanskrit": "",
+  "category": "standing",
+  "level": "intermediate",
+  "hold": 30,
+  "watches": [
+   "Front knee",
+   "Torso",
+   "Arms"
+  ]
+ },
+ {
+  "id": "pyramid_pose",
+  "name": "Pyramid Pose",
+  "sanskrit": "Parsvottanasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Front leg",
+   "Torso"
+  ]
+ },
+ {
+  "id": "side_plank",
+  "name": "Side Plank",
+  "sanskrit": "Vasisthasana",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Body line",
+   "Bottom arm",
+   "Top arm"
+  ]
+ },
+ {
+  "id": "dolphin_pose",
+  "name": "Dolphin Pose",
+  "sanskrit": "",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 30,
+  "watches": [
+   "Upper body",
+   "Legs"
+  ]
+ },
+ {
+  "id": "sphinx_pose",
+  "name": "Sphinx Pose",
+  "sanskrit": "Salamba Bhujangasana",
+  "category": "backbend",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Chest",
+   "Forearms"
+  ]
+ },
+ {
+  "id": "locust_pose",
+  "name": "Locust Pose",
+  "sanskrit": "Salabhasana",
+  "category": "backbend",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Chest",
+   "Legs"
+  ]
+ },
+ {
+  "id": "upward_dog",
+  "name": "Upward Facing Dog",
+  "sanskrit": "Urdhva Mukha Svanasana",
+  "category": "backbend",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Arms",
+   "Chest",
+   "Thighs"
+  ]
+ },
+ {
+  "id": "staff_pose",
+  "name": "Staff Pose",
+  "sanskrit": "Dandasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Legs"
+  ]
+ },
+ {
+  "id": "extended_side_angle",
+  "name": "Extended Side Angle",
+  "sanskrit": "Utthita Parsvakonasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Front knee",
+   "Back leg",
+   "Top arm"
+  ]
+ },
+ {
+  "id": "half_moon",
+  "name": "Half Moon Pose",
+  "sanskrit": "Ardha Chandrasana",
+  "category": "balance",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Standing leg",
+   "Raised leg",
+   "Arms"
+  ]
+ },
+ {
+  "id": "forearm_plank",
+  "name": "Forearm Plank",
+  "sanskrit": "",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 30,
+  "watches": [
+   "Body line",
+   "Forearms"
+  ]
+ },
+ {
+  "id": "crow_pose",
+  "name": "Crow Pose",
+  "sanskrit": "Bakasana",
+  "category": "strength",
+  "level": "advanced",
+  "hold": 15,
+  "watches": [
+   "Hips",
+   "Knees"
+  ]
+ },
+ {
+  "id": "camel_pose",
+  "name": "Camel Pose",
+  "sanskrit": "Ustrasana",
+  "category": "backbend",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Thighs",
+   "Chest",
+   "Arms"
+  ]
+ },
+ {
+  "id": "fish_pose",
+  "name": "Fish Pose",
+  "sanskrit": "Matsyasana",
+  "category": "backbend",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Legs",
+   "Chest"
+  ]
+ },
+ {
+  "id": "puppy_pose",
+  "name": "Puppy Pose",
+  "sanskrit": "Uttana Shishosana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Thighs",
+   "Upper back",
+   "Arms"
+  ]
+ },
+ {
+  "id": "happy_baby",
+  "name": "Happy Baby Pose",
+  "sanskrit": "Ananda Balasana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Back",
+   "Knees",
+   "Shins"
+  ]
+ },
+ {
+  "id": "hero_pose",
+  "name": "Hero Pose",
+  "sanskrit": "Virasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Legs",
+   "Knees"
+  ]
+ },
+ {
+  "id": "standing_split",
+  "name": "Standing Split",
+  "sanskrit": "Urdhva Prasarita Eka Padasana",
+  "category": "balance",
+  "level": "advanced",
+  "hold": 15,
+  "watches": [
+   "Torso",
+   "Standing leg"
+  ]
+ },
+ {
+  "id": "reverse_warrior",
+  "name": "Reverse Warrior",
+  "sanskrit": "Viparita Virabhadrasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Front knee",
+   "Back leg",
+   "Top arm"
+  ]
+ },
+ {
+  "id": "garland_pose",
+  "name": "Garland Pose",
+  "sanskrit": "Malasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Hips",
+   "Torso"
+  ]
+ },
+ {
+  "id": "crescent_lunge",
+  "name": "Crescent Lunge",
+  "sanskrit": "Anjaneyasana variant",
+  "category": "standing",
+  "level": "intermediate",
+  "hold": 30,
+  "watches": [
+   "Front knee",
+   "Chest",
+   "Arms"
+  ]
+ },
+ {
+  "id": "chaturanga",
+  "name": "Chaturanga Dandasana",
+  "sanskrit": "",
+  "category": "strength",
+  "level": "advanced",
+  "hold": 10,
+  "watches": [
+   "Body line",
+   "Elbows",
+   "Forearms"
+  ]
+ },
+ {
+  "id": "upward_plank",
+  "name": "Upward Plank",
+  "sanskrit": "Purvottanasana",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Body line",
+   "Arms"
+  ]
+ },
+ {
+  "id": "table_top",
+  "name": "Table Top Pose",
+  "sanskrit": "",
+  "category": "strength",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Back",
+   "Arms",
+   "Thighs"
+  ]
+ },
+ {
+  "id": "plow_pose",
+  "name": "Plow Pose",
+  "sanskrit": "Halasana",
+  "category": "floor",
+  "level": "intermediate",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Legs"
+  ]
+ },
+ {
+  "id": "goddess_pose",
+  "name": "Goddess Pose",
+  "sanskrit": "Utkata Konasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Left leg",
+   "Right leg",
+   "Torso"
+  ]
+ },
+ {
+  "id": "side_lunge",
+  "name": "Side Lunge",
+  "sanskrit": "Skandasana",
+  "category": "standing",
+  "level": "intermediate",
+  "hold": 20,
+  "watches": [
+   "Bent leg",
+   "Straight leg"
+  ]
+ },
+ {
+  "id": "seated_wide_angle",
+  "name": "Seated Wide Angle",
+  "sanskrit": "Upavistha Konasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Left leg",
+   "Right leg",
+   "Leg width"
+  ]
+ },
+ {
+  "id": "bound_angle_pose",
+  "name": "Bound Angle Pose",
+  "sanskrit": "Baddha Konasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Legs"
+  ]
+ },
+ {
+  "id": "standing_hand_to_big_toe",
+  "name": "Standing Hand to Big Toe",
+  "sanskrit": "Utthita Hasta Padangusthasana",
+  "category": "balance",
+  "level": "advanced",
+  "hold": 15,
+  "watches": [
+   "Standing leg",
+   "Lifted leg",
+   "Leg height"
+  ]
+ },
+ {
+  "id": "standing_side_bend",
+  "name": "Standing Side Bend",
+  "sanskrit": "",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Legs",
+   "Torso"
+  ]
+ },
+ {
+  "id": "star_pose",
+  "name": "Five Pointed Star",
+  "sanskrit": "",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Leg width",
+   "Arms"
+  ]
+ },
+ {
+  "id": "halfway_lift",
+  "name": "Halfway Lift",
+  "sanskrit": "Ardha Uttanasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Legs",
+   "Back"
+  ]
+ },
+ {
+  "id": "upward_salute",
+  "name": "Upward Salute",
+  "sanskrit": "Urdhva Hastasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Left arm",
+   "Right arm",
+   "Legs"
+  ]
+ },
+ {
+  "id": "easy_pose",
+  "name": "Easy Pose",
+  "sanskrit": "Sukhasana",
+  "category": "seated",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Torso",
+   "Shoulders",
+   "Legs"
+  ]
+ },
+ {
+  "id": "corpse_pose",
+  "name": "Corpse Pose",
+  "sanskrit": "Savasana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 60,
+  "watches": [
+   "Back",
+   "Legs",
+   "Heels"
+  ]
+ },
+ {
+  "id": "legs_up_the_wall",
+  "name": "Legs Up the Wall",
+  "sanskrit": "Viparita Karani",
+  "category": "inversion",
+  "level": "beginner",
+  "hold": 60,
+  "watches": [
+   "Back",
+   "Leg height",
+   "Legs"
+  ]
+ },
+ {
+  "id": "dancer_pose",
+  "name": "Dancer Pose",
+  "sanskrit": "Natarajasana",
+  "category": "balance",
+  "level": "intermediate",
+  "hold": 15,
+  "watches": [
+   "Standing leg",
+   "Torso",
+   "Front arm"
+  ]
+ },
+ {
+  "id": "three_legged_dog",
+  "name": "Three-Legged Dog",
+  "sanskrit": "Tri Pada Adho Mukha Svanasana",
+  "category": "strength",
+  "level": "intermediate",
+  "hold": 15,
+  "watches": [
+   "Arms and back",
+   "Lifted leg",
+   "Leg height"
+  ]
+ },
+ {
+  "id": "wide_legged_forward_fold",
+  "name": "Wide-Legged Forward Fold",
+  "sanskrit": "Prasarita Padottanasana",
+  "category": "standing",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Left leg",
+   "Right leg",
+   "Leg width",
+   "Fold"
+  ]
+ },
+ {
+  "id": "reverse_table_top",
+  "name": "Reverse Table Top",
+  "sanskrit": "Ardha Purvottanasana",
+  "category": "strength",
+  "level": "beginner",
+  "hold": 15,
+  "watches": [
+   "Hips",
+   "Knees",
+   "Arms"
+  ]
+ },
+ {
+  "id": "knees_to_chest",
+  "name": "Knees to Chest",
+  "sanskrit": "Apanasana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 30,
+  "watches": [
+   "Back",
+   "Hips",
+   "Knees"
+  ]
+ },
+ {
+  "id": "reclining_hand_to_big_toe",
+  "name": "Reclining Hand to Big Toe",
+  "sanskrit": "Supta Padangusthasana",
+  "category": "floor",
+  "level": "beginner",
+  "hold": 20,
+  "watches": [
+   "Back",
+   "Raised leg",
+   "Leg height"
+  ]
+ }
+]

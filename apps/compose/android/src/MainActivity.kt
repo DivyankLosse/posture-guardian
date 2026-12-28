@@ -30,7 +30,8 @@ class Holder(application: Application) : AndroidViewModel(application) {
     var awake by mutableStateOf(false)
     private val speaker = Speaker(application)
     val reminders = PhoneReminders(application)
-    val model = Model(false, Store(application), speaker, reminders, { awake = it }) { receive, _ ->
+    // The trial and key are for the desktop apps only.
+    val model = Model(false, Store(application), speaker, reminders, { awake = it }, null) { receive, _ ->
         LocalStore(application.assets.open("library.json").use { it.readBytes().decodeToString() }, application.filesDir, receive)
     }
     override fun onCleared() { model.quit(); speaker.close() }

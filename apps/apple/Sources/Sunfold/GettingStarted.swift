@@ -105,7 +105,7 @@ struct GettingStarted: View {
 
     private func heading(_ size: Double) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if step == .welcome { Text("Sunfold").font(.title(22)).frame(height: 44) }
+            if step == .welcome { Text(AppInfo.sunfold).font(.title(22)).frame(height: 44) }
             else {
                 Button { if only != nil { model.editing = nil } else { step = Step(rawValue: step.rawValue - 1)! } } label: { Label(only == nil ? "Back" : "Cancel", systemImage: "chevron.left").font(.aside.weight(.medium)).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect) }
                     .buttonStyle(.plain).keyboardShortcut(.cancelAction)
@@ -289,6 +289,17 @@ struct ProfilePage: View {
                         .frame(minHeight: 66).overlay(alignment: .top) { Rectangle().fill(SunfoldColor.line).frame(height: 1) }
                     line("Age and gender", [profile.age, profile.gender].compactMap { $0 }.joined(separator: ", "), .about)
                     line("Name and email", profile.email.isEmpty ? profile.name : profile.email, .sign)
+                    #if os(macOS)
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Activation").font(.aside).foregroundStyle(SunfoldColor.ink2)
+                            Text(model.license.state == .ended ? model.license.endedText : model.license.line).font(.said.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        if model.license.state != .active { Button("Enter key") { model.license.asking = true }.buttonStyle(Chip(on: true)) }
+                    }
+                    .padding(.vertical, 10).frame(minHeight: 66).overlay(alignment: .top) { Rectangle().fill(SunfoldColor.line).frame(height: 1) }
+                    #endif
                     Text(words.plan.care ?? "").font(.aside).foregroundStyle(SunfoldColor.ink2).fixedSize(horizontal: false, vertical: true).padding(.vertical, 18)
                     Button("Delete my profile") { deleting = true }.buttonStyle(.plain).font(.said.weight(.medium)).foregroundStyle(SunfoldColor.ember).frame(minHeight: 44).contentShape(.rect)
                 }

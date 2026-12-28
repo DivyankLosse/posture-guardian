@@ -37,6 +37,20 @@ struct PastSession: Decodable, Identifiable {
     var id: String { sessionId }
 }
 
+/// One week, counted by the engine helper, with the finished page for saving.
+struct WeekReport: Decodable, Identifiable {
+    struct Day: Decodable, Identifiable { var day: String; var tracked: Double; var past: Double; var id: String { day } }
+    struct PartTotal: Decodable, Identifiable { var check: String; var past: Double; var reminders: Int; var id: String { check } }
+    var start: String, end: String
+    var days: [Day], parts: [PartTotal]
+    var tracked: Double, past: Double, longest: Double
+    var level: Double?
+    var reminders: Int
+    var summary: String, tip: String?
+    var page: String
+    var id: String { start }
+}
+
 private struct StateMessage: Decodable {
     var engineState: String
     var tracking: String
@@ -50,7 +64,7 @@ enum Part: String, CaseIterable, Identifiable {
     case shoulders = "shoulder_tilt", head = "lateral_head_tilt", height = "slouch", trunk = "trunk_lean"
     var id: String { rawValue }
     var name: String { switch self { case .shoulders: "Shoulders"; case .head: "Head"; case .height: "Height"; case .trunk: "Trunk" } }
-    var unit: String { switch self { case .height: "against the height you taught Keel"; case .head: "tilt"; default: "from even" } }
+    var unit: String { switch self { case .height: "against the height you taught \(AppInfo.keel)"; case .head: "tilt"; default: "from even" } }
     var word: String { switch self { case .shoulders, .trunk: "Leaning"; case .head: "Tilted"; case .height: "Low" } }
     var advice: String {
         switch self {
@@ -78,6 +92,7 @@ final class Model {
     private(set) var checks: [String: Check] = [:]
     private(set) var session = Session()
     private(set) var history: [PastSession] = []
+    private(set) var reports: [WeekReport] = []
     /// Smoothed signed angles for drawing. Positive: the person's own right side is lower, which is the right of a mirror image.
     private(set) var lean = 0.0
     private(set) var headLean = 0.0
@@ -86,13 +101,20 @@ final class Model {
     var tab = Tab.now
     var remindersOn = UserDefaults.standard.bool(forKey: "notify") { didSet { UserDefaults.standard.set(remindersOn, forKey: "notify") } }
     var widgetOn = UserDefaults.standard.object(forKey: "widget") as? Bool ?? true { didSet { UserDefaults.standard.set(widgetOn, forKey: "widget"); onWidgetChange?() } }
+    /// Percent. How small a lean counts; the engine turns it into limits.
+    var sensitivity = UserDefaults.standard.object(forKey: "sensitivity") as? Int ?? 30 {
+        didSet { if sensitivity != oldValue { UserDefaults.standard.set(sensitivity, forKey: "sensitivity"); engine?.send("sensitivity", ["percent": sensitivity]) } }
+    }
     @ObservationIgnored var onWidgetChange: (() -> Void)?
-    enum Tab: String, CaseIterable { case now = "Now", history = "History", setup = "Set up" }
+    enum Tab: String, CaseIterable { case now = "Now", history = "History", report = "Report", setup = "Settings" }
 
+    let license = LicenseStore(app: "keel")
     @ObservationIgnored let camera = CameraFeed(framesPerSecond: 10)
     @ObservationIgnored private var engine: EngineClient?
     @ObservationIgnored private var opening: String?      // command to send once the first frame arrives
+    @ObservationIgnored private var wanted = "start"    // the command the camera was last turned on for
     @ObservationIgnored private var candidate: (part: Part?, since: Date)?
+    @ObservationIgnored private var finished = false    // the engine has saved its session and cannot start another
     @ObservationIgnored private var watchdog: Timer?
     private(set) var engineReady = false
     @ObservationIgnored private var refreshed = Date.distantPast
@@ -115,16 +137,20 @@ final class Model {
             }
         }
         openEngine()
-        engine?.send("history")
+        askHistory()
     }
 
     // MARK: Actions
 
     func begin() async {
+        // "Try again" in a session that is already running carries on with it, trial over or not.
+        if phase == .noCamera, wanted != "start" { startCamera(then: wanted); return }
+        if phase == .calibrationFailed, session.start != nil { startCamera(then: "recalibrate"); return }
+        guard license.allows() else { return }
         if camera.access == .undecided, await !camera.requestAccess() { phase = .denied; return }
         guard camera.access == .allowed else { phase = .denied; return }
         if phase == .ended { engine?.close(); engine = nil }    // still saving the last session, and cannot start again
-        if engine == nil { openEngine(); engine?.send("history") }
+        if engine == nil { openEngine(); askHistory() }
         guard engine != nil else { return }
         session = Session(); checks = [:]; flagged = nil; reminded = nil
         startCamera(then: "start")
@@ -153,6 +179,12 @@ final class Model {
         engine?.send("stop")
     }
 
+    /// Sessions and weeks again, since the sensitivity decides which leans they show.
+    func askHistory() {
+        if engine == nil, phase == .ended { openEngine() }
+        engine?.send("history", ["name": AppInfo.keel])
+    }
+
     func quit() { camera.stop(); engine?.closeAndWait() }
 
     func setReminders(_ on: Bool) async {
@@ -167,7 +199,8 @@ final class Model {
         client.onMessage = { [weak self] type, data in MainActor.assumeIsolated { self?.receive(type, data) } }
         client.onExit = { [weak self] in MainActor.assumeIsolated { self?.engineLeft() } }
         engineReady = false
-        do { try client.start(); engine = client } catch { engine = nil; phase = .engineStopped }
+        finished = false
+        do { try client.start(); engine = client; client.send("sensitivity", ["percent": sensitivity]) } catch { engine = nil; phase = .engineStopped }
     }
 
     private func engineLeft() {
@@ -179,13 +212,14 @@ final class Model {
 
     private func startCamera(then command: String) {
         opening = command
+        wanted = command
         progress = 0
         phase = .starting
         if !camera.start() { opening = nil; phase = .noCamera }
     }
 
     private func cameraChanged() {
-        if phase == .noCamera, camera.hasCamera { phase = session.start == nil ? .welcome : .paused }
+        if phase == .noCamera, camera.hasCamera { phase = wanted == "start" ? .welcome : wanted == "resume" ? .paused : .calibrationFailed }
         else if cameraOn, camera.hasCamera { _ = camera.start() }
     }
 
@@ -215,11 +249,12 @@ final class Model {
         case "summary":
             struct Summary: Decodable { var session: Session }
             if let summary = try? decoder.decode(Summary.self, from: data) { session = summary.session }
-            engine?.send("history")
+            finished = true
+            askHistory()
         case "history":
-            struct History: Decodable { var rows: [PastSession] }
-            history = ((try? decoder.decode(History.self, from: data))?.rows ?? []).filter { $0.trackedSeconds >= 1 }.reversed()
-            if phase == .ended { engine?.close(); engine = nil }    // a stopped engine cannot start again
+            struct History: Decodable { var rows: [PastSession]; var reports: [WeekReport] }
+            if let fresh = try? decoder.decode(History.self, from: data) { history = fresh.rows.reversed(); reports = fresh.reports }
+            if finished { engine?.close(); engine = nil; finished = false }
         default: break
         }
     }
@@ -240,6 +275,7 @@ final class Model {
         case "running": if phase != .watching { phase = .watching }
         case "idle" where message.failure != nil:
             failure = message.failure!
+            session = message.session
             phase = .calibrationFailed
             camera.stop()
         default: break
@@ -276,7 +312,7 @@ final class Model {
 
     var word: String {
         switch phase {
-        case .welcome: "Keel"
+        case .welcome: AppInfo.keel
         case .denied, .noCamera: "No camera"
         case .starting: "One moment"
         case .calibrating: "Sit as usual"
@@ -296,16 +332,16 @@ final class Model {
 
     var sentence: String {
         switch phase {
-        case .welcome: "Keel watches how you sit and speaks up only when a lean lasts. The video stays on this Mac and is never saved."
-        case .denied: "Keel needs the camera to see how you sit. You can allow it in System Settings, under Privacy and Security."
+        case .welcome: "\(AppInfo.keel) watches how you sit and speaks up only when a lean lasts. The video stays on this Mac and is never saved."
+        case .denied: "\(AppInfo.keel) needs the camera to see how you sit. You can allow it in System Settings, under Privacy and Security."
         case .noCamera: "Connect a camera, or close the app that is using it."
         case .starting: "Turning on the camera."
         case .calibrating where !engineReady: "Getting ready. The first time can take half a minute."
-        case .calibrating: tracking == "ok" ? "Keel is learning your usual position. Five seconds is enough." : lost
+        case .calibrating: tracking == "ok" ? "\(AppInfo.keel) is learning your usual position. Five seconds is enough." : lost
         case .calibrationFailed: lost
         case .paused: "The camera is off. Nothing is being measured."
-        case .ended: session.tracked < 1 ? "Nothing was measured this time." : "Keel watched for \(spell(session.tracked)). The camera is off."
-        case .engineStopped: "The part of Keel that measures posture closed unexpectedly. Your earlier sessions are safe."
+        case .ended: session.tracked < 1 ? "Nothing was measured this time." : "\(AppInfo.keel) watched for \(spell(session.tracked)). The camera is off."
+        case .engineStopped: "The part of \(AppInfo.keel) that measures posture closed unexpectedly. Your earlier sessions are safe."
         case .watching: tracking == "ok" ? (flagged?.advice ?? "You are close to even. Nothing to do.") : lost
         }
     }
@@ -315,7 +351,7 @@ final class Model {
         case "camera_error": "The camera stopped sending pictures. Check that it is connected."
         case "low_visibility": "Your head and shoulders are hard to make out. More light in front of you helps."
         default: phase == .watching ? "Your head and shoulders need to be in view. Measuring starts again when you are back."
-            : "Keel needs to see your head and shoulders. Move back a little, or tilt the screen."
+            : "\(AppInfo.keel) needs to see your head and shoulders. Move back a little, or tilt the screen."
         }
     }
 

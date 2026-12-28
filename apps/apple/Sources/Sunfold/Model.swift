@@ -88,6 +88,14 @@ final class Model {
     var swapped = false
     var voice = UserDefaults.standard.bool(forKey: "voice") { didSet { UserDefaults.standard.set(voice, forKey: "voice"); if !voice { speaker.stopSpeaking(at: .word) } } }
 
+    // The trial and key are for the desktop apps only.
+    #if os(macOS)
+    let license = LicenseStore(app: "sunfold")
+    private var mayStart: Bool { license.allows() }
+    #else
+    private let mayStart = true
+    #endif
+    @ObservationIgnored private var underWay = false     // a practice that has started may always be picked up again
     @ObservationIgnored let camera = CameraFeed(framesPerSecond: 12)
     @ObservationIgnored private var engine: EngineClient?
     @ObservationIgnored private let speaker = AVSpeechSynthesizer()
@@ -125,7 +133,8 @@ final class Model {
     // MARK: Practice
 
     func begin(_ poses: [String], day: Int? = nil) {
-        guard !poses.isEmpty, library != nil else { return }
+        guard !poses.isEmpty, library != nil, mayStart else { return }
+        underWay = false
         if engine == nil { openEngine() }
         guard engine != nil else { trouble = .engine; return }
         plan = poses; index = 0; planDay = day; total = 0; completedPoses = 0; held = 0; live = nil; trouble = nil; swapped = false
@@ -134,6 +143,7 @@ final class Model {
     }
 
     func start() async {
+        guard underWay || mayStart else { return }
         trouble = nil
         if withCamera {
             if camera.access == .undecided, await !camera.requestAccess() { trouble = .denied; return }
@@ -143,6 +153,7 @@ final class Model {
         }
         awake = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .userInitiated], reason: "Guided practice")
         lastTick = Date()
+        underWay = true
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         open(index)
     }

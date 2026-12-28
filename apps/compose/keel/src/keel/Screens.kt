@@ -7,6 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Slider
+import androidx.compose.material.SliderDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,11 +21,19 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import core.*
+import java.awt.Desktop
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
-@Composable private fun KeelPill(text: String, filled: Boolean = true, chosen: Boolean? = null, click: () -> Unit) = Pill(text, filled, KeelColor.ink, KeelColor.sky, chosen = chosen, click = click)
+@Composable private fun KeelPill(text: String, filled: Boolean = true, chosen: Boolean? = null, enabled: Boolean = true, click: () -> Unit) = Pill(text, filled, KeelColor.ink, KeelColor.sky, enabled = enabled, chosen = chosen, click = click)
 @Composable private fun Big(text: String, click: () -> Unit) = Pill(text, true, KeelColor.ink, KeelColor.sky, size = 16.sp, height = 50.dp, side = 26.dp, weight = FontWeight.SemiBold, click = click)
 
 @Composable fun MainScreen(model: Model) = CompositionLocalProvider(LocalInk provides KeelColor.ink) {
@@ -31,8 +41,10 @@ import kotlin.math.min
         when (model.tab) {
             Tab.Now -> Now(model)
             Tab.History -> History(model)
+            Tab.Report -> Report(model)
             Tab.Setup -> Setup(model)
         }
+        LaunchedEffect(model.tab) { if (model.tab in listOf(Tab.History, Tab.Report)) model.askHistory() }
         CompositionLocalProvider(LocalDark provides (LocalDark.current || model.tab == Tab.History)) { CompositionLocalProvider(LocalInk provides KeelColor.ink) { Toolbar(model) } }
     }
 }
@@ -48,6 +60,10 @@ import kotlin.math.min
         Box(Modifier.size(8.dp).clip(CircleShape).background(if (model.cameraOn) KeelColor.live else KeelColor.idle))
         Words(if (model.cameraOn) "Camera on" else "Camera off", 13.sp)
         if (model.canPause) KeelPill(if (model.phase == Phase.Paused) "Resume" else "Pause") { model.togglePause() }
+    }
+    if (model.tab == Tab.Now && model.license.access !is Access.Active) Row(Modifier.align(Alignment.CenterStart).height(36.dp).padding(start = 28.dp), Arrangement.spacedBy(2.dp), Alignment.CenterVertically) {
+        Words(model.license.line, 13.sp, color = KeelColor.ink2)
+        KeelPill("Enter key", false) { model.license.asking = true }
     }
 }
 
@@ -112,7 +128,7 @@ import kotlin.math.min
         }
         Column {
             Words("${session.reminderCount}", 60.sp, family = KeelFont, weight = FontWeight.Light, color = ink, spacing = (-3).sp, line = 1.05f)
-            Words(if (session.reminderCount == 0) "None so far. Keel waits 30 seconds before it says anything."
+            Words(if (session.reminderCount == 0) "None so far. ${AppInfo.keel} waits 30 seconds before it says anything."
                   else "For ${listed(Part.entries.filter { it.id in session.reminders }.map { it.label.lowercase() })}. Longest ${spell(session.longest)}.", 13.sp, color = ink, line = 1.25f)
         }
     }
@@ -144,8 +160,8 @@ import kotlin.math.min
                         Words(part.unit, 13.sp, Modifier.alignByBaseline(), color = KeelColor.ink2)
                     }
                     Rail(check.share)
-                    Words("Past the mark for 30 seconds, and Keel tells you.", 13.sp, color = KeelColor.ink2)
-                } else Words(if (live && part == Part.Trunk) "Your hips are out of frame, so Keel cannot judge this. That is normal at a desk." else "No measurement right now.", 13.sp, color = KeelColor.ink2)
+                    Words("Past the mark for 30 seconds, and ${AppInfo.keel} tells you.", 13.sp, color = KeelColor.ink2)
+                } else Words(if (live && part == Part.Trunk) "Your hips are out of frame, so ${AppInfo.keel} cannot judge this. That is normal at a desk." else "No measurement right now.", 13.sp, color = KeelColor.ink2)
             }
         }
     }
@@ -174,7 +190,7 @@ import kotlin.math.min
 
 @Composable private fun History(model: Model) = CompositionLocalProvider(LocalInk provides KeelColor.onGround) {
     Page("History", SolidColor(KeelColor.ground), 980.dp) {
-        if (model.history.isEmpty()) Words("Your sessions will appear here once Keel has measured one.", 20.sp, family = KeelFont, color = KeelColor.onGround2)
+        if (model.history.isEmpty()) Words("Your sessions will appear here once ${AppInfo.keel} has measured one.", 20.sp, family = KeelFont, color = KeelColor.onGround2)
         for (row in model.history) {
             Row(Modifier.padding(top = 8.dp, bottom = 18.dp), Arrangement.spacedBy(30.dp), Alignment.CenterVertically) {
                 Column(Modifier.width(230.dp), Arrangement.spacedBy(4.dp)) {
@@ -188,7 +204,68 @@ import kotlin.math.min
     }
 }
 
-@Composable private fun Setup(model: Model) = Page("Set up", Brush.verticalGradient(listOf(KeelColor.sky, KeelColor.sky2)), 760.dp) {
+private fun day(iso: String, form: String): String = LocalDate.parse(iso).format(DateTimeFormatter.ofPattern(form))
+
+/** Asks where to keep the page and opens it. False when it could not be written. */
+private fun save(week: WeekReport): Boolean {
+    val ask = FileDialog(null as Frame?, "Save report", FileDialog.SAVE).apply { file = "${AppInfo.keel} report ${week.start}.html"; isVisible = true }
+    val name = ask.file ?: return true
+    // The dialog asks before replacing the name it shows. A name that gets its ending here was never asked about.
+    val target = if (name.endsWith(".html", true)) File(ask.directory, name) else generateSequence(1) { it + 1 }.map { File(ask.directory, if (it == 1) "$name.html" else "$name $it.html") }.first { !it.exists() }
+    return runCatching { target.writeText(week.page) }.onSuccess { runCatching { Desktop.getDesktop().browse(target.toURI()) } }.isSuccess
+}
+
+@Composable private fun Report(model: Model) = Page("Report", Brush.verticalGradient(listOf(KeelColor.sky, KeelColor.sky2)), 980.dp) {
+    var back by remember { mutableStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+    val week = model.reports.getOrNull(back) ?: model.reports.firstOrNull()
+    if (week == null) { Words("Getting your weeks.", 20.sp, family = KeelFont, color = KeelColor.ink2); return@Page }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        KeelPill("Earlier", false, enabled = back + 1 < model.reports.size) { back++ }
+        Words("${day(week.start, "d MMMM")} to ${day(week.end, "d MMMM")}", 19.sp, family = KeelFont, weight = FontWeight.Medium, lines = 1)
+        KeelPill("Later", false, enabled = back > 0) { back-- }
+        Spacer(Modifier.weight(1f))
+        if (week.level != null) KeelPill("Save report") { failed = !save(week) }
+    }
+    if (failed) Words("The report could not be saved. Try another folder.", 14.sp, Modifier.padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = KeelColor.rust)
+    Words(week.summary, 25.sp, Modifier.padding(vertical = 28.dp).widthIn(max = 700.dp), KeelFont, spacing = (-0.4).sp, line = 1.28f)
+    if (week.level != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(54.dp)) {
+            for ((name, value) in listOf("Time measured" to spell(week.tracked), "Inside your limits" to if (week.level >= 1) "100%" else "${min(99, (week.level * 100).roundToInt())}%", "Reminders" to "${week.reminders}", "Longest lean" to if (week.longest > 0) spell(week.longest) else "None"))
+                Column(Modifier.semantics(mergeDescendants = true) {}) { Words(name, 13.sp, color = KeelColor.ink2); Words(value, 34.sp, family = KeelFont, weight = FontWeight.Light, spacing = (-1).sp, line = 1.2f, lines = 1) }
+        }
+        Row(Modifier.padding(top = 30.dp), Arrangement.spacedBy(60.dp)) {
+            val most = max(week.days.maxOf { it.tracked }, 1.0)
+            Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    for (one in week.days) Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = day(one.day, "EEEE") + ": " + if (one.tracked > 0) "${spell(one.tracked)} measured, ${spell(one.past)} past a limit" else "nothing measured" }, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                        Column(Modifier.fillMaxWidth().height(160.dp), Arrangement.spacedBy(2.dp, Alignment.Bottom)) {
+                            if (one.past > 0) Box(Modifier.fillMaxWidth().height(max(4.0, 150 * one.past / most).dp).clip(RoundedCornerShape(4.dp)).background(KeelColor.ember))
+                            Box(Modifier.fillMaxWidth().height(max(3.0, 150 * (one.tracked - one.past) / most).dp).clip(RoundedCornerShape(4.dp)).background(KeelColor.ink.copy(alpha = if (one.tracked > 0) 0.32f else 0.12f)))
+                        }
+                        Words(day(one.day, "EEE"), 13.sp, color = KeelColor.ink2, lines = 1)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    for ((colour, text) in listOf(KeelColor.ink.copy(alpha = 0.32f) to "Inside your limits", KeelColor.ember to "Past a limit")) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(colour)); Words(text, 13.sp, color = KeelColor.ink2) }
+                }
+            }
+            Column(Modifier.width(330.dp)) {
+                for (part in week.parts) {
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(KeelColor.line))
+                    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp), Arrangement.SpaceBetween) {
+                        Words(Part.entries.find { it.id == part.check }?.label ?: "", 15.sp, weight = FontWeight.Medium)
+                        Words(if (part.past > 0) "${spell(part.past)} past, ${part.reminders} reminder${if (part.reminders == 1) "" else "s"}" else "Nothing long", 14.sp, color = KeelColor.ink2)
+                    }
+                }
+            }
+        }
+        week.tip?.let { Words("Try this next week", 19.sp, Modifier.padding(top = 30.dp, bottom = 6.dp), KeelFont, FontWeight.Medium); Words(it, 15.sp, color = KeelColor.ink2) }
+    }
+    Words("A session is added when you end it. It keeps the limits it was measured with, so a new sensitivity counts fully only for new sessions. The report has no name and no pictures in it, and stays on this computer until you share it.", 13.sp, Modifier.padding(top = 30.dp).widthIn(max = 640.dp), color = KeelColor.ink2, line = 1.4f)
+}
+
+@Composable private fun Setup(model: Model) = Page("Settings", Brush.verticalGradient(listOf(KeelColor.sky, KeelColor.sky2)), 760.dp) {
     @Composable fun row(title: String, text: String, control: @Composable () -> Unit = {}) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(KeelColor.line))
         Row(Modifier.padding(vertical = 20.dp), Arrangement.spacedBy(30.dp), Alignment.CenterVertically) {
@@ -196,8 +273,14 @@ import kotlin.math.min
             control()
         }
     }
-    row("Your usual position", "Keel compares you with how you normally sit. Teach it again if you change your chair or move the camera.") { KeelPill("Teach again") { model.recalibrate() } }
+    row("Sensitivity", "How small a lean counts. Low ignores small moves, high shows even slight ones. A reminder always waits 30 seconds.") {
+        Slider(model.sensitivity / 100f, { model.sensitivity = (it * 20).roundToInt() * 5 }, Modifier.width(220.dp).semantics { contentDescription = "Sensitivity" }, valueRange = 0.1f..1f, steps = 17,
+            colors = SliderDefaults.colors(thumbColor = KeelColor.ember, activeTrackColor = KeelColor.ember, inactiveTrackColor = KeelColor.ink.copy(alpha = 0.2f), activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
+        Words("${model.sensitivity}%", 24.sp, Modifier.width(66.dp), KeelFont, FontWeight.Light, lines = 1)
+    }
+    row("Your usual position", "${AppInfo.keel} learns how tall you normally sit. Teach it again if you change your chair or move the camera. Keep the camera straight: a tilted one looks like a lean.") { KeelPill("Teach again") { model.recalibrate() } }
     row("Floating widget", "A small level that stays above your other windows.") { Switch(model.widgetOn, "Floating widget", KeelColor.ember) { model.widgetOn = it } }
     row("Notifications", "A notification when a lean has lasted 30 seconds. The widget changes either way.") { Switch(model.remindersOn, "Notifications", KeelColor.ember) { model.remindersOn = it } }
-    row("Privacy", "Pictures from the camera are measured in memory on this computer, then dropped. Keel saves times and angles only, and connects to nothing.")
+    row("Activation", model.license.line) { if (model.license.access !is Access.Active) KeelPill("Enter key") { model.license.asking = true } }
+    row("Privacy", "Pictures from the camera are measured in memory on this computer, then dropped. ${AppInfo.keel} saves times, angles, the day your trial started and your key. No picture is saved or sent.")
 }

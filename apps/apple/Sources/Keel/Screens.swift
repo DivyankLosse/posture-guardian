@@ -12,13 +12,18 @@ struct MainWindow: View {
             switch model.tab {
             case .now: now
             case .history: HistoryScreen(model: model)
+            case .report: ReportScreen(model: model)
             case .setup: SetupScreen(model: model)
             }
             toolbar.environment(\.colorScheme, model.tab == .history ? .dark : scheme)
         }
+        .onChange(of: model.tab) { if [.history, .report].contains(model.tab) { model.askHistory() } }
         .frame(minWidth: 1020, minHeight: 700)
         .ignoresSafeArea()
         .testFeedTag(model.camera.testFolder != nil)
+        .sheet(isPresented: Binding { model.license.asking } set: { model.license.asking = $0 }) {
+            ActivationSheet(store: model.license, title: .keel(24, .medium), ink: KeelColor.ink, back: KeelColor.panel, warn: KeelColor.rust, primary: Pill(filled: true), secondary: Pill(filled: false))
+        }
     }
 
     private var toolbar: some View {
@@ -33,6 +38,14 @@ struct MainWindow: View {
             .padding(3)
             .floatingGlass(in: .capsule)
             HStack {
+                if model.tab == .now, model.license.state != .active {
+                    HStack(spacing: 10) {
+                        Text(model.license.line).foregroundStyle(KeelColor.ink2)
+                        Button("Enter key") { model.license.asking = true }.buttonStyle(.plain).underline().foregroundStyle(KeelColor.ink).padding(.vertical, 8).contentShape(.rect)
+                    }
+                    .font(.system(size: 12))
+                    .padding(.leading, 72)      // clear of the window buttons
+                }
                 Spacer()
                 HStack(spacing: 10) {
                     Circle().fill(model.cameraOn ? KeelColor.live : KeelColor.idle).frame(width: 8, height: 8)
@@ -150,7 +163,7 @@ private struct Reminders: View {
         .accessibilityElement(children: .combine)
     }
     private var detail: String {
-        guard session.reminderCount > 0 else { return "None so far. Keel waits 30 seconds before it says anything." }
+        guard session.reminderCount > 0 else { return "None so far. \(AppInfo.keel) waits 30 seconds before it says anything." }
         let names = Part.allCases.filter { session.reminders[$0.rawValue] != nil }.map { $0.name.lowercased() }
         return "For \(names.formatted(.list(type: .and))). Longest \(spell(session.longest))."
     }
@@ -194,10 +207,10 @@ private struct PartPanel: View {
                     Text(part.unit).font(.system(size: 13)).foregroundStyle(KeelColor.ink2)
                 }
                 Rail(share: check.share)
-                Text("Past the mark for 30 seconds, and Keel tells you.").font(.system(size: 13)).foregroundStyle(KeelColor.ink2).fixedSize(horizontal: false, vertical: true)
+                Text("Past the mark for 30 seconds, and \(AppInfo.keel) tells you.").font(.system(size: 13)).foregroundStyle(KeelColor.ink2).fixedSize(horizontal: false, vertical: true)
             }
         } else {
-            Text(live && part == .trunk ? "Your hips are out of frame, so Keel cannot judge this. That is normal at a desk." : "No measurement right now.")
+            Text(live && part == .trunk ? "Your hips are out of frame, so \(AppInfo.keel) cannot judge this. That is normal at a desk." : "No measurement right now.")
                 .font(.system(size: 13)).foregroundStyle(KeelColor.ink2).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -225,7 +238,7 @@ struct HistoryScreen: View {
             VStack(alignment: .leading, spacing: 26) {
                 Text("History").font(.keel(64, .medium)).kerning(-2).foregroundStyle(KeelColor.onGround)
                 if model.history.isEmpty {
-                    Text("Your sessions will appear here once Keel has measured one.").font(.keel(20)).foregroundStyle(KeelColor.onGround2)
+                    Text("Your sessions will appear here once \(AppInfo.keel) has measured one.").font(.keel(20)).foregroundStyle(KeelColor.onGround2)
                 }
                 ForEach(model.history) { row in
                     HStack(alignment: .center, spacing: 30) {
@@ -246,18 +259,126 @@ struct HistoryScreen: View {
     }
 }
 
+struct ReportScreen: View {
+    var model: Model
+    @State private var back = 0
+    @State private var failed = false
+    private func day(_ iso: String) -> Date { (try? Date.ISO8601FormatStyle(timeZone: .current).year().month().day().parse(iso)) ?? .distantPast }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
+                Text("Report").font(.keel(64, .medium)).kerning(-2)
+                if let week = model.reports.indices.contains(back) ? model.reports[back] : model.reports.first { content(week) }
+                else { Text("Getting your weeks.").font(.keel(20)).foregroundStyle(KeelColor.ink2) }
+            }
+            .foregroundStyle(KeelColor.ink)
+            .frame(maxWidth: 980, alignment: .leading).frame(maxWidth: .infinity).padding(.horizontal, 48).padding(.top, 92).padding(.bottom, 48)
+        }
+        .background(LinearGradient(colors: [KeelColor.sky, KeelColor.sky2], startPoint: .top, endPoint: .bottom))
+        .alert("The report could not be saved. Try another folder.", isPresented: $failed) {}
+    }
+
+    @ViewBuilder private func content(_ week: WeekReport) -> some View {
+        HStack(spacing: 8) {
+            Button("Earlier") { back += 1 }.buttonStyle(Pill(filled: false)).padding(.leading, -16).disabled(back + 1 >= model.reports.count).opacity(back + 1 >= model.reports.count ? 0.4 : 1)
+            Text("\(day(week.start).formatted(.dateTime.day().month(.wide))) to \(day(week.end).formatted(.dateTime.day().month(.wide)))").font(.keel(19, .medium)).fixedSize()
+            Button("Later") { back -= 1 }.buttonStyle(Pill(filled: false)).disabled(back == 0).opacity(back == 0 ? 0.4 : 1)
+            Spacer()
+            Button("Save report") { save(week) }.buttonStyle(Pill(filled: true)).disabled(week.level == nil).opacity(week.level == nil ? 0.4 : 1)
+        }
+        Text(week.summary).font(.keel(25)).kerning(-0.4).lineSpacing(3).frame(maxWidth: 700, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+        if let level = week.level {
+            HStack(alignment: .top, spacing: 54) {
+                figure("Time measured", spell(week.tracked))
+                figure("Inside your limits", level >= 1 ? "100%" : "\(min(99, Int((level * 100).rounded())))%")
+                figure("Reminders", "\(week.reminders)")
+                figure("Longest lean", week.longest > 0 ? spell(week.longest) : "None")
+            }
+            HStack(alignment: .top, spacing: 60) {
+                chart(week)
+                checks(week).frame(width: 330)
+            }
+            if let tip = week.tip {
+                VStack(alignment: .leading, spacing: 6) { Text("Try this next week").font(.keel(19, .medium)); Text(tip).font(.system(size: 15)).foregroundStyle(KeelColor.ink2) }
+            }
+        }
+        Text("A session is added when you end it. It keeps the limits it was measured with, so a new sensitivity counts fully only for new sessions. The report has no name and no pictures in it, and stays on this Mac until you share it.")
+            .font(.system(size: 13)).foregroundStyle(KeelColor.ink2).frame(maxWidth: 640, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func figure(_ name: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) { Text(name).font(.system(size: 13)).foregroundStyle(KeelColor.ink2); Text(value).font(.keel(34, .light)).kerning(-1).monospacedDigit() }.accessibilityElement(children: .combine)
+    }
+
+    private func chart(_ week: WeekReport) -> some View {
+        let most = max(week.days.map(\.tracked).max() ?? 1, 1)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .bottom, spacing: 14) {
+                ForEach(week.days) { one in
+                    VStack(spacing: 8) {
+                        VStack(spacing: 2) {
+                            if one.past > 0 { RoundedRectangle(cornerRadius: 4).fill(KeelColor.ember).frame(height: max(4, 150 * one.past / most)) }
+                            RoundedRectangle(cornerRadius: 4).fill(KeelColor.ink.opacity(one.tracked > 0 ? 0.32 : 0.12)).frame(height: max(3, 150 * (one.tracked - one.past) / most))
+                        }
+                        .frame(height: 160, alignment: .bottom)
+                        Text(day(one.day).formatted(.dateTime.weekday(.abbreviated))).font(.system(size: 13)).foregroundStyle(KeelColor.ink2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .help(one.tracked > 0 ? "\(spell(one.tracked)) measured, \(spell(one.past)) past a limit" : "Nothing measured")
+                    .accessibilityElement().accessibilityLabel(day(one.day).formatted(.dateTime.weekday(.wide)))
+                    .accessibilityValue(one.tracked > 0 ? "\(spell(one.tracked)) measured, \(spell(one.past)) past a limit" : "Nothing measured")
+                }
+            }
+            HStack(spacing: 18) { key(KeelColor.ink.opacity(0.32), "Inside your limits"); key(KeelColor.ember, "Past a limit") }
+        }
+    }
+    private func key(_ colour: Color, _ text: String) -> some View { HStack(spacing: 6) { RoundedRectangle(cornerRadius: 3).fill(colour).frame(width: 12, height: 12); Text(text).font(.system(size: 13)).foregroundStyle(KeelColor.ink2) }.accessibilityHidden(true) }
+
+    private func checks(_ week: WeekReport) -> some View {
+        VStack(spacing: 0) {
+            ForEach(week.parts) { part in
+                HStack {
+                    Text(Part(rawValue: part.check)?.name ?? "").font(.system(size: 15, weight: .medium))
+                    Spacer()
+                    Text(part.past > 0 ? "\(spell(part.past)) past, \(part.reminders) reminder\(part.reminders == 1 ? "" : "s")" : "Nothing long").font(.system(size: 14)).foregroundStyle(KeelColor.ink2)
+                }
+                .padding(.vertical, 13)
+                .overlay(alignment: .top) { Rectangle().fill(KeelColor.line).frame(height: 1) }
+            }
+        }
+    }
+
+    private func save(_ week: WeekReport) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.html]
+        panel.nameFieldStringValue = "\(AppInfo.keel) report \(week.start)"
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        do { try Data(week.page.utf8).write(to: file); NSWorkspace.shared.open(file) } catch { failed = true }
+    }
+}
+
 struct SetupScreen: View {
     @Bindable var model: Model
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Set up").font(.keel(64, .medium)).kerning(-2).padding(.bottom, 22)
-                row("Your usual position", "Keel compares you with how you normally sit. Teach it again if you change your chair or move the camera.") { Button("Teach again") { model.recalibrate() }.buttonStyle(Pill(filled: true)) }
+                Text("Settings").font(.keel(64, .medium)).kerning(-2).padding(.bottom, 22)
+                row("Sensitivity", "How small a lean counts. Low ignores small moves, high shows even slight ones. A reminder always waits 30 seconds.") {
+                    HStack(spacing: 14) {
+                        Slider(value: Binding { Double(model.sensitivity) } set: { model.sensitivity = Int($0) }, in: 10...100, step: 5).labelsHidden().frame(width: 220).accessibilityLabel("Sensitivity").accessibilityValue("\(model.sensitivity) percent")
+                        Text("\(model.sensitivity)%").font(.keel(24, .light)).monospacedDigit().frame(width: 66, alignment: .trailing)
+                    }
+                }
+                row("Your usual position", "\(AppInfo.keel) learns how tall you normally sit. Teach it again if you change your chair or move the camera. Keep the camera straight: a tilted one looks like a lean.") { Button("Teach again") { model.recalibrate() }.buttonStyle(Pill(filled: true)) }
                 row("Floating widget", "A small level that stays above your other windows.") { Toggle("Floating widget", isOn: $model.widgetOn).labelsHidden().toggleStyle(.switch) }
                 row("Notifications", "A notification when a lean has lasted 30 seconds. The widget changes either way.") {
                     Toggle("Notifications", isOn: Binding { model.remindersOn } set: { on in Task { await model.setReminders(on) } }).labelsHidden().toggleStyle(.switch)
                 }
-                row("Privacy", "Pictures from the camera are measured in memory on this Mac, then dropped. Keel saves times and angles only, and connects to nothing.") { EmptyView() }
+                row("Activation", model.license.state == .ended ? model.license.endedText : model.license.line) {
+                    if model.license.state != .active { Button("Enter key") { model.license.asking = true }.buttonStyle(Pill(filled: true)) }
+                }
+                row("Privacy", "Pictures from the camera are measured in memory on this Mac, then dropped. \(AppInfo.keel) saves times, angles, the day your trial started and your key. It connects to nothing.") { EmptyView() }
             }
             .foregroundStyle(KeelColor.ink).tint(KeelColor.ember)
             .frame(maxWidth: 760, alignment: .leading).frame(maxWidth: .infinity).padding(.horizontal, 48).padding(.top, 92).padding(.bottom, 48)

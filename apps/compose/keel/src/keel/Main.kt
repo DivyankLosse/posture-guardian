@@ -40,30 +40,30 @@ fun main() {
     if (!Single("Keel") { state.value = true; forward++ }.first) return
     application(exitProcessOnExit = true) {
         val tray = rememberTrayState()
-        val model = remember { Model { title, text -> tray.sendNotification(Notification(title, text)) } }
+        val model = remember { Model(desktopLicense("keel")) { title, text -> tray.sendNotification(Notification(title, text)) } }
         var shown by state
         val icon = remember { BitmapPainter(Art.picture("icon.png")!!) }
         fun quit() { model.quit(); exitApplication() }
         fun open() { shown = true; forward++ }
 
-        Tray(icon, tray, "Keel: ${model.word}", onAction = ::open) {
-            Item("Open Keel", onClick = ::open)
+        Tray(icon, tray, "${AppInfo.keel}: ${model.word}", onAction = ::open) {
+            Item("Open ${AppInfo.keel}", onClick = ::open)
             if (model.canPause) Item(if (model.phase == Phase.Paused) "Resume" else "Pause") { model.togglePause() }
             CheckboxItem("Floating widget", model.widgetOn) { model.widgetOn = it }
             Separator()
-            Item("Quit Keel", onClick = ::quit)
+            Item("Quit ${AppInfo.keel}", onClick = ::quit)
         }
 
         val place = rememberWindowState(size = DpSize(1240.dp, 820.dp), position = WindowPosition(Alignment.Center))
         // Closing the window keeps a running session going in the tray; with nothing running it quits.
-        Window({ if (model.canPause) { shown = false; tray.sendNotification(Notification("Keel is still watching", "Open it or quit it from the icon by the clock.")) } else quit() }, place, shown, "Keel", icon, onPreviewKeyEvent = { keys(it, model) }) {
+        Window({ if (model.canPause) { shown = false; tray.sendNotification(Notification("${AppInfo.keel} is still watching", "Open it or quit it from the icon by the clock.")) } else quit() }, place, shown, AppInfo.keel, icon, onPreviewKeyEvent = { keys(it, model) }) {
             LaunchedEffect(Unit) { window.minimumSize = Dimension(1020, 730) }
             LaunchedEffect(forward) { if (forward > 0) { place.isMinimized = false; window.toFront() } }
             Look {
                 val dark = LocalDark.current
                 val top = if (model.tab == Tab.History) KeelColor.ground else KeelColor.sky
                 LaunchedEffect(top, dark, shown) { paintTitleBar(window, top, dark || model.tab == Tab.History) }
-                MainScreen(model)
+                Activation(model.license, ActivationLook(KeelColor.panel, KeelColor.ink, KeelColor.ink2, KeelColor.ink, KeelColor.sky, KeelColor.ink.copy(alpha = 0.08f), KeelColor.rust, KeelFont)) { MainScreen(model) }
             }
         }
         if (model.widgetOn) Widget(model, ::open)
@@ -71,11 +71,14 @@ fun main() {
 }
 
 private fun keys(event: KeyEvent, model: Model): Boolean {
+    // With the dialog open everything goes to its field, except Escape.
+    if (model.license.asking) return (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) model.license.asking = false }
     if (event.type != KeyEventType.KeyDown || !(event.isCtrlPressed || event.isMetaPressed)) return false
     when {
         event.key == Key.One -> model.tab = Tab.Now
         event.key == Key.Two -> model.tab = Tab.History
-        event.key == Key.Three -> model.tab = Tab.Setup
+        event.key == Key.Three -> model.tab = Tab.Report
+        event.key == Key.Four -> model.tab = Tab.Setup
         event.key == Key.P && event.isShiftPressed && model.canPause -> model.togglePause()
         event.key == Key.R && model.canPause -> model.recalibrate()
         event.key == Key.E && model.canPause -> model.end()
@@ -117,7 +120,7 @@ private val opened = Dimension(348, 178)
     }
     DialogWindow(create = {
         ComposeDialog().apply {
-            isUndecorated = true; isTransparent = true; isAlwaysOnTop = true; isResizable = false; isAutoRequestFocus = false; title = "Keel widget"
+            isUndecorated = true; isTransparent = true; isAlwaysOnTop = true; isResizable = false; isAutoRequestFocus = false; title = "${AppInfo.keel} widget"
             size = closed; location = home
         }
     }, dispose = { it.dispose() }) {
@@ -161,7 +164,7 @@ private val opened = Dimension(348, 178)
             if (open) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 @Composable fun wide(text: String, filled: Boolean, click: () -> Unit) = Pill(text, filled, KeelColor.ink, KeelColor.sky, Modifier.weight(1f), 14.sp, 40.dp, 8.dp, 16.dp, FontWeight.SemiBold, idle = KeelColor.ink.copy(alpha = 0.1f), click = click)
                 if (model.canPause) wide(if (model.phase == Phase.Paused) "Resume" else "Pause", true) { model.togglePause() }
-                wide("Open Keel", !model.canPause) { openMain(); toggle() }
+                wide("Open ${AppInfo.keel}", !model.canPause) { openMain(); toggle() }
             }
         }
     }

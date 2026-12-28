@@ -17,7 +17,7 @@ def create_temp_yaml(data):
 def test_load_real_library():
     poses = load_pose_library(REAL_YAML_PATH)
     
-    assert len(poses) == 50
+    assert len(poses) == 60
     
     from common.paths import resource_path
     for pose_id in poses:

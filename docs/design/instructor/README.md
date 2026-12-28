@@ -1,6 +1,6 @@
 # Instructor: the steady one
 
-Concept study only. Nothing here may ship in an app, and `source/`, `cutouts/` and `web/` are kept out of git because the repository is public.
+`web/` ships in Sunfold and on the website. `source/` and `cutouts/` are kept out of git because the repository is public.
 
 | Folder | Holds |
 |---|---|
@@ -35,6 +35,43 @@ Google Flow, project 315c7b4d-8bb5-4647-8c34-c0692665aa00, Nano Banana 3, thinki
 | pose-seated-fold | Made 20 December | Cut out. Generated in ChatGPT from `seated-v2`; original with its content credentials is in `source/` |
 | pose-warrior-one | Made 20 December | Cut out. Generated in ChatGPT from `seated-v2`; original with its content credentials is in `source/` |
 | pose-boat | Made 20 December | Cut out. Generated in ChatGPT from `seated-v2`; original with its content credentials is in `source/` |
+| pose-garland | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-side-lunge | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-seated-wide-angle | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-bound-angle | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-hand-to-toe | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-side-bend | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-star | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-upward-salute | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-easy | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-wide-legged-fold | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-crescent-lunge | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-chaturanga | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-upward-plank | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-table-top | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-halfway-lift | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-corpse | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-legs-up | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-dancer | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-side-plank | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-three-legged-dog | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-reverse-table-top | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-knees-to-chest | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-reclining-hand-to-toe | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-side-angle | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-half-moon | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-reverse-warrior | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-goddess | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-crow | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-plow | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-high-lunge | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-pyramid | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-dolphin | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-staff | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-forearm-plank | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-puppy | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-hero | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
+| pose-standing-split | Made 28 December | Cut out. Generated in ChatGPT in the same chat; original with its content credentials is in `source/`. No teacher review yet |
 
 **All poses are pending review by a qualified yoga teacher.** They are illustrations only and must never be used as computer vision reference data.
 

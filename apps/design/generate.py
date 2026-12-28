@@ -1,5 +1,6 @@
 """tokens.json -> Swift and Kotlin colours, drawings.json -> which instructor drawing belongs to which pose. Each value is [light, dark], RRGGBB or RRGGBBAA.
-Also library.json, the poses and programmes for the phone apps, read through the project's own loaders. Run again after either YAML file changes (needs pyyaml)."""
+names.json and license.json -> AppInfo, the names people see and the fingerprints of the activation keys (see scripts/make_keys.py).
+Also site/src/poses.json for the website, and library.json, the poses and programmes for the phone apps, read through the project's own loaders. Run again after either YAML file changes (needs pyyaml)."""
 import json
 import sys
 from pathlib import Path
@@ -29,6 +30,22 @@ drawings = json.loads((here / "drawings.json").read_text())
 (here / "../apple/Sources/Sunfold/Drawings.swift").write_text("\n".join([note, "let drawings = ["] + [f'    "{k}": "{v}",' for k, v in drawings.items()] + ["]", ""]))
 (here / "../compose/sunfold/src/sunfold/Drawings.kt").write_text("\n".join([note, "package sunfold", "", "val drawings = mapOf("] + [f'    "{k}" to "{v}",' for k, v in drawings.items()] + [")", ""]))
 
+names = json.loads((here / "names.json").read_text())
+licence = json.loads((here / "license.json").read_text())
+info = note.replace("tokens.json", "names.json and license.json")
+swift = [info, "public enum AppInfo {", f"    public static let trialDays = {licence['trialDays']}"]
+kotlin = [info, "package core", "", "object AppInfo {", f"    const val trialDays = {licence['trialDays']}"]
+for app, name in names.items():
+    swift.append(f'    public static let {app} = "{name}"')
+    kotlin.append(f'    const val {app} = "{name}"')
+swift.append("    static let keys: [String: Set<String>] = [")
+kotlin.append("    internal val keys = mapOf(")
+for app, prints in licence["keys"].items():
+    swift += [f'        "{app}": ['] + [f'            "{p}",' for p in prints] + ["        ],"]
+    kotlin += [f'        "{app}" to setOf('] + [f'            "{p}",' for p in prints] + ["        ),"]
+(here / "../apple/Sources/Core/AppInfo.swift").write_text("\n".join(swift + ["    ]", "}", ""]))
+(here / "../compose/core/AppInfo.kt").write_text("\n".join(kotlin + ["    )", "}", ""]))
+
 sys.path.insert(0, str(here.resolve().parents[1]))
 from yoga.poses.loader import load_pose_library  # noqa: E402
 from yoga.programmes.loader import load_programmes  # noqa: E402
@@ -41,3 +58,14 @@ programmes = load_programmes(str(yoga / "programmes/programmes.yaml"), poses)
     "poses": {k: {"name": p.display_name, "hold": p.hold_seconds, "view": p.camera_view, "hint": p.setup_hint, "category": p.category,
                   "checks": {c.name: c.label or c.name for c in p.checks}} for k, p in poses.items()},
 }, ensure_ascii=False, indent=1) + "\n")
+
+# The website shows every pose that has a drawing.
+def split(name):
+    plain, _, sanskrit = name.partition(" (")
+    return {"name": plain, "sanskrit": sanskrit.rstrip(")")}
+
+
+(here / "../../site/src/poses.json").write_text(json.dumps([
+    {"id": k, **split(p.display_name), "category": p.category, "level": p.difficulty, "hold": p.hold_seconds, "watches": list(dict.fromkeys(c.label or c.name for c in p.checks))}
+    for k, p in poses.items() if k in drawings
+], ensure_ascii=False, indent=1) + "\n")

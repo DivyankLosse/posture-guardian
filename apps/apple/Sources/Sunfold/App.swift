@@ -7,7 +7,7 @@ struct SunfoldApp: App {
     @State private var model = Model()
 
     var body: some Scene {
-        Window("Sunfold", id: "main") { RootView(model: model).background(WindowButtonInset()).onAppear { delegate.model = model } }
+        Window(AppInfo.sunfold, id: "main") { RootView(model: model).background(WindowButtonInset()).onAppear { delegate.model = model } }
             .windowStyle(.hiddenTitleBar)
             .defaultSize(width: 1240, height: 790)
             .commands {

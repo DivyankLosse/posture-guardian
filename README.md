@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="https://divyanklosse.github.io/posture-guardian/"><img src="docs/readme/banner.webp" alt="Keel and Sunfold. Sit level, move gently: two quiet apps that work on your own device. The Keel and Sunfold windows in front of a lake at dawn." width="100%"></a>
+<a href="https://divyanklosse.github.io/posture-guardian/"><img src="docs/readme/banner.webp" alt="Care Up and Sunfold. Sit level, move gently: two quiet apps that work on your own device. The Care Up and Sunfold windows in front of a lake at dawn." width="100%"></a>
 
 <br>
 
-**Keel** tells you when you have been leaning too long. **Sunfold** guides a short yoga practice when the work stops.<br>
-No account. Camera pictures are never saved or sent.
+**Care Up** tells you when you have been leaning too long. **Sunfold** guides a short yoga practice when the work stops.<br>
+On Mac and Windows, try each app for 7 days. No account. Camera pictures are never saved or sent.
 
 <br>
 
@@ -21,17 +21,19 @@ No account. Camera pictures are never saved or sent.
 
 <br>
 
-## Keel: a level for your sitting
+## Care Up: a level for your sitting
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/design/app-screens/keel-leaning-dark.jpg">
-  <img src="docs/design/app-screens/keel-leaning-light.jpg" alt="Keel's main window. One shoulder has dropped, and the horizon across the window tilts with it." width="100%">
+  <img src="docs/design/app-screens/keel-leaning-light.jpg" alt="Care Up's main window. One shoulder has dropped, and the horizon across the window tilts with it." width="100%">
 </picture>
 
-Keel learns how you like to sit, then leaves you alone. The horizon tilts as you lean. Stay away from your own position for **30 seconds** and it says so once, quietly, in plain words: *"One shoulder has dropped. Let them both settle."*
+Care Up learns how you like to sit, then leaves you alone. The horizon tilts as you lean. Stay past a limit for **30 seconds** and it says so once, quietly, in plain words: *"One shoulder has dropped. Let them both settle."*
 
-- **Four measurements:** shoulders, head tilt, sitting height and trunk. When the camera cannot see one, Keel says so instead of guessing.
+- **Four measurements:** shoulders, head tilt, sitting height and trunk. When the camera cannot see one, Care Up says so instead of guessing.
 - **A small floating dial** that sits over your other windows and tilts when you do.
+- **Sensitivity you choose.** It starts at 30%, which ignores small moves. Turn it up to 100% to notice slight ones.
+- **A weekly report** with time measured, time inside your limits, reminders and the hour you leaned most. Save it, print it or send it.
 - **Pause or end at any time.** Ending switches the camera off.
 
 <br>
@@ -57,7 +59,7 @@ Keel learns how you like to sit, then leaves you alone. The horizon tilts as you
   </tr>
 </table>
 
-A few short questions, then a week chosen for your goal, from a library of **50 poses** with one instructor and spoken guidance. On a computer the camera can check your pose, and then **only good form counts**. You can also practise without it.
+A few short questions, then a week chosen for your goal, from a library of **60 poses** with one instructor and spoken guidance. On a computer the camera can check your pose, and then **only good form counts**. You can also practise without it.
 
 <div align="center">
 <img src="docs/design/screens/android-week-and-profile.png" alt="Sunfold on Android: the week is ready, today's practice, and the profile." width="640">
@@ -68,17 +70,17 @@ A few short questions, then a week chosen for your goal, from a library of **50 
 
 ## Download
 
-Version 0.1.0 is a **pre-release**.
+Version 0.2.0 is a **pre-release**. On Mac and Windows, each app works in full for **7 days**. After that it asks for an activation key, one for each app. The key is checked on your device, without the internet, and your history stays readable either way. The Android app has no trial and needs no key.
 
-| | Keel | Sunfold |
+| | Care Up | Sunfold |
 |---|---|---|
-| **Mac**<br><sub>Apple silicon, macOS 15 or later</sub> | [**Keel.dmg**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Keel.dmg) · 94 MB | [**Sunfold.dmg**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold.dmg) · 97 MB |
-| **Windows**<br><sub>Windows 10 or 11, 64-bit</sub> | [**Keel-Setup.exe**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Keel-Setup.exe) · 131 MB | [**Sunfold-Setup.exe**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold-Setup.exe) · 135 MB |
-| **Android**<br><sub>Android 8 or later</sub> | Not available | [**Sunfold.apk**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/Sunfold.apk) · 5 MB |
+| **Mac**<br><sub>Apple silicon, macOS 15 or later</sub> | [**CareUp.dmg**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/CareUp.dmg) · 95 MB | [**Sunfold.dmg**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/Sunfold.dmg) · 101 MB |
+| **Windows**<br><sub>Windows 10 or 11, 64-bit</sub> | [**CareUp-Setup.exe**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/CareUp-Setup.exe) · 132 MB | [**Sunfold-Setup.exe**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/Sunfold-Setup.exe) · 137 MB |
+| **Android**<br><sub>Android 8 or later</sub> | Not available | [**Sunfold.apk**](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/Sunfold.apk) · 8 MB |
 | **iPhone** | Not available | Coming soon |
 
 > [!NOTE]
-> The files are not signed with a paid Apple or Microsoft certificate, so your system warns you the first time. The [install guide](docs/handover/INSTALL.md) shows how to continue. Compare your file with the [checksums](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.1.0/SHA256SUMS.txt) before you open it.
+> The files are not signed with a paid Apple or Microsoft certificate, so your system warns you the first time. The [install guide](docs/handover/INSTALL.md) shows how to continue. Compare your file with the [checksums](https://github.com/DivyankLosse/posture-guardian/releases/download/native-v0.2.0/SHA256SUMS.txt) before you open it.
 
 <br>
 
@@ -105,7 +107,7 @@ These apps guide habits and practice. They are **not medical devices** and do no
 | **Tested** | Both Mac apps, installed and run on Apple silicon. The Android app on a virtual phone. |
 | **Not tested yet** | The Windows apps on a real Windows computer. The Android app on a real phone. |
 | **Pose limits** | Estimates. They have not been tuned with many people or approved by a yoga teacher. |
-| **Drawings** | 34 of the 50 poses have no drawing yet. |
+| **Drawings** | All 60 poses have one. 44 are new, and a yoga teacher has not reviewed those yet. |
 | **Not measured** | A forward head, or your spine. |
 
 The [testing report](docs/handover/TESTING.md) has every check and every known defect.
@@ -118,8 +120,8 @@ One Python engine does all the measuring. The apps around it are native.
 
 | Folder | What is in it |
 |---|---|
-| [`apps/apple`](apps/apple) | Keel and Sunfold for Mac, Sunfold for iPhone (Swift) |
-| [`apps/compose`](apps/compose) | Keel and Sunfold for Windows, Sunfold for Android (Kotlin) |
+| [`apps/apple`](apps/apple) | Care Up and Sunfold for Mac, Sunfold for iPhone (Swift) |
+| [`apps/compose`](apps/compose) | Care Up and Sunfold for Windows, Sunfold for Android (Kotlin) |
 | [`apps/engine`](apps/engine) | Runs the engine as an offline helper beside each desktop app |
 | [`src`](src), [`yoga`](yoga) | Posture and pose measuring (Python, MediaPipe) |
 | [`site`](site) | The website |
@@ -137,7 +139,7 @@ bash scripts/check.sh
 <summary><b>The earlier Python apps, Poise and Align</b></summary>
 <br>
 
-Keel and Sunfold replace two older apps that still run from source:
+Care Up and Sunfold replace two older apps that still run from source:
 
 ```bash
 python -m poise.main
@@ -152,6 +154,6 @@ They were run on macOS with Python 3.12. Their camera, notifications and speech 
 
 ## Licence
 
-No licence has been chosen for this repository yet, and there is no `LICENSE` file. The earlier Python apps use [PyQt-Fluent-Widgets](https://github.com/zhiyiyo/PyQt-Fluent-Widgets), which is GPL-3.0, so sharing those apps means following GPL-3.0. Libraries inside Keel and Sunfold are listed in [`THIRD-PARTY-NOTICES.txt`](apps/THIRD-PARTY-NOTICES.txt).
+No licence has been chosen for this repository yet, and there is no `LICENSE` file. The earlier Python apps use [PyQt-Fluent-Widgets](https://github.com/zhiyiyo/PyQt-Fluent-Widgets), which is GPL-3.0, so sharing those apps means following GPL-3.0. Libraries inside Care Up and Sunfold are listed in [`THIRD-PARTY-NOTICES.txt`](apps/THIRD-PARTY-NOTICES.txt).
 
 Questions or problems? [Open an issue](https://github.com/DivyankLosse/posture-guardian/issues).

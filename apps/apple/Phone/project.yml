@@ -1,12 +1,12 @@
 # xcodegen generate, then open Sunfold.xcodeproj. Running on a real iPhone needs your own team under Signing.
 name: Sunfold
 options: { bundleIdPrefix: local.sunfold, deploymentTarget: { iOS: "18.0" }, createIntermediateGroups: true }
-settings: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "0.1.0", CURRENT_PROJECT_VERSION: "1", TARGETED_DEVICE_FAMILY: "1" }
+settings: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "0.2.0", CURRENT_PROJECT_VERSION: "2", TARGETED_DEVICE_FAMILY: "1" }
 targets:
   Core:
     type: framework.static
     platform: iOS
-    sources: [../Sources/Core/Look.swift, ../Sources/Core/Tokens.swift, PhoneCore.swift]
+    sources: [../Sources/Core/Look.swift, ../Sources/Core/Tokens.swift, ../Sources/Core/AppInfo.swift, PhoneCore.swift]
     settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: local.sunfold.core }
   Sunfold:
     type: application

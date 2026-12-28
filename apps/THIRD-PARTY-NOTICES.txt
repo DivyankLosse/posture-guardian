@@ -1,10 +1,10 @@
-Third-party software and fonts in Keel and Sunfold
+Third-party software and fonts in Care Up and Sunfold
 
 MediaPipe, its pose model, OpenCV, Abseil and FlatBuffers: Apache License 2.0 (text below).
 Kotlin, kotlinx.serialization, Compose Multiplatform and AndroidX (Windows and Android apps): Apache License 2.0.
 Skia (Windows app): BSD 3-Clause. Eclipse Temurin Java runtime (Windows app): GPL-2.0 with Classpath Exception; its texts are in runtime/legal.
 Python: PSF License 2 (python.org/psf/license). NumPy: BSD 3-Clause and others. PyYAML: MIT. certifi: MPL-2.0.
-Mona Sans (Keel) and Ysabeau (Sunfold): SIL Open Font License 1.1.
+Mona Sans (Care Up) and Ysabeau (Sunfold): SIL Open Font License 1.1.
 
 ========================================================================
 Apache License 2.0

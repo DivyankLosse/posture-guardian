@@ -93,11 +93,11 @@ fun horizonBelow(height: Dp) = max(236f, height.value * 0.306f).dp
             }
             // Text is measured in real pixels, so it is placed outside the scaled part.
             rotate(lean * 0.3f, Offset(x * density, y * density)) {
-                val long = shown.length > 7
-                val points = min(148f, w * 0.098f) * if (long) 0.56f else 1f
+                val long = shown.length > 7; val name = shown == AppInfo.keel
+                val points = min(148f, w * 0.098f) * if (long) 0.56f else if (name) 0.86f else 1f     // the app name is longer and has a descender
                 val style = TextStyle(ink, (points / fontScale).sp, FontWeight.Medium, fontFamily = KeelFont, letterSpacing = (-3 / fontScale).sp)
                 val text = measurer.measure(shown, style, softWrap = false, maxLines = 1)
-                drawText(text, topLeft = Offset(44 * density, (y - points * 0.13f) * density - text.firstBaseline), alpha = present.value)
+                drawText(text, topLeft = Offset(44 * density, (y - points * if (name) 0.24f else 0.13f) * density - text.firstBaseline), alpha = present.value)
             }
         }
     }

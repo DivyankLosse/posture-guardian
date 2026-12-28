@@ -12,7 +12,9 @@ struct Questions: Decodable {
 
     static let all: Questions = {
         let file = Bundle.main.url(forResource: "onboarding", withExtension: "json")!
-        return try! JSONDecoder().decode(Questions.self, from: Data(contentsOf: file))
+        // The shared wording spells the name out.
+        let text = try! String(contentsOf: file, encoding: .utf8).replacingOccurrences(of: "Sunfold", with: AppInfo.sunfold)
+        return try! JSONDecoder().decode(Questions.self, from: Data(text.utf8))
     }()
 }
 
@@ -80,7 +82,7 @@ extension Model {
         let week = library.programmes.first { $0.id == profile.week } ?? library.programmes[0]
         var out = library.completed.isEmpty ? "\(week.title). \(week.blurb)" : "You carry on with \(library.programme.title), where you left off."
         if profile.pace < 1 { out += " Your holds start shorter. You can lengthen them in your profile." }
-        if let at = profile.reminder { out += " Sunfold will remind you at \(clock(at))." }
+        if let at = profile.reminder { out += " \(AppInfo.sunfold) will remind you at \(clock(at))." }
         return out
     }
 }

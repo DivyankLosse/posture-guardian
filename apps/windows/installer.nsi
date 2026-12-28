@@ -1,4 +1,5 @@
 ; Installs for the current person only, so Windows does not ask for an administrator.
+; ID is the app's first name and never changes: folder, registry key and task keep it, so a renamed app replaces the old one. APP is the name people see.
 Unicode true
 SetCompressor /SOLID lzma
 !include MUI2.nsh
@@ -6,7 +7,7 @@ SetCompressor /SOLID lzma
 !include WinVer.nsh
 Name "${APP}"
 OutFile "${OUT}"
-InstallDir "$LOCALAPPDATA\Programs\${APP}"
+InstallDir "$LOCALAPPDATA\Programs\${ID}"
 RequestExecutionLevel user
 BrandingText " "
 VIProductVersion "${VERSION}.0"
@@ -14,7 +15,7 @@ VIAddVersionKey ProductName "${APP}"
 VIAddVersionKey FileDescription "${APP} setup"
 VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey LegalCopyright ""
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}-local"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ID}-local"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
@@ -22,7 +23,12 @@ VIAddVersionKey LegalCopyright ""
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Put ${APP} on the desktop"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION desktopIcon
-!if "${APP}" == "Sunfold"
+!if "${ID}" == "${APP}"
+  !define OLD ""
+!else
+  !define OLD " (it may still be called ${ID})"
+!endif
+!if "${ID}" == "Sunfold"
   !define KEPT "profile and history stay"
 !else
   !define KEPT "history stays"
@@ -53,7 +59,7 @@ FunctionEnd
   ClearErrors
   FileOpen $0 "$INSTDIR\runtime\bin\server\jvm.dll" a
   IfErrors 0 free
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${APP} is still open. Quit it, including the icon by the clock, then choose Retry." /SD IDCANCEL IDRETRY again
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${APP} is still open${OLD}. Quit it, including the icon by the clock, then choose Retry." /SD IDCANCEL IDRETRY again
     Abort
   free:
   FileClose $0
@@ -68,6 +74,15 @@ Section
   SetOutPath "$INSTDIR"
   File /r "${STAGE}/*"
   File "/oname=${APP}.ico" "${ICON}"
+  ; What an earlier version left under the old name. app\ is already replaced, and the person's data is elsewhere.
+  !if "${ID}" != "${APP}"
+    Delete "$INSTDIR\${ID}.exe"
+    Delete "$INSTDIR\${ID}.ico"
+    Delete "$SMPROGRAMS\${ID}.lnk"
+    IfFileExists "$DESKTOP\${ID}.lnk" 0 +3
+      Delete "$DESKTOP\${ID}.lnk"
+      Call desktopIcon
+  !endif
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${APP}.exe" "" "$INSTDIR\${APP}.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${KEY}" DisplayName "${APP}"
@@ -81,7 +96,7 @@ SectionEnd
 ; The person's history lives outside this folder and is left alone, as the confirmation page says.
 Section Uninstall
   !insertmacro waitUntilClosed
-  nsExec::Exec 'schtasks.exe /Delete /F /TN "${APP} reminder"'
+  nsExec::Exec 'schtasks.exe /Delete /F /TN "${ID} reminder"'
   Pop $0
   RMDir /r "$INSTDIR\app"
   RMDir /r "$INSTDIR\engine"

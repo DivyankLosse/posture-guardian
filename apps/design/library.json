@@ -809,6 +809,127 @@
     "legs_straight": "Legs",
     "back_flat": "Back"
    }
+  },
+  "upward_salute": {
+   "name": "Upward Salute (Urdhva Hastasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "left_arm_raised": "Left arm",
+    "right_arm_raised": "Right arm",
+    "legs_straight": "Legs"
+   }
+  },
+  "easy_pose": {
+   "name": "Easy Pose (Sukhasana)",
+   "hold": 30,
+   "view": "front",
+   "hint": null,
+   "category": "seated",
+   "checks": {
+    "torso_upright": "Torso",
+    "shoulders_level": "Shoulders",
+    "legs_crossed": "Legs"
+   }
+  },
+  "corpse_pose": {
+   "name": "Corpse Pose (Savasana)",
+   "hold": 60,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "floor",
+   "checks": {
+    "back_flat": "Back",
+    "legs_long": "Legs",
+    "legs_down": "Heels"
+   }
+  },
+  "legs_up_the_wall": {
+   "name": "Legs Up the Wall (Viparita Karani)",
+   "hold": 60,
+   "view": "side",
+   "hint": "Lie on your back with your hips close to a wall and your left side to the camera. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "inversion",
+   "checks": {
+    "back_flat": "Back",
+    "legs_upright": "Leg height",
+    "legs_straight": "Legs"
+   }
+  },
+  "dancer_pose": {
+   "name": "Dancer Pose (Natarajasana)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Stand on your left leg with your left side to the camera. Hold your right foot behind you with your right hand. The lifted leg is not checked.",
+   "category": "balance",
+   "checks": {
+    "standing_leg_straight": "Standing leg",
+    "torso_tilt": "Torso",
+    "front_arm_forward": "Front arm"
+   }
+  },
+  "three_legged_dog": {
+   "name": "Three-Legged Dog (Tri Pada Adho Mukha Svanasana)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Start in Downward Dog with your left side to the camera, then lift your left leg behind you.",
+   "category": "strength",
+   "checks": {
+    "arms_and_back_in_line": "Arms and back",
+    "lifted_leg_straight": "Lifted leg",
+    "leg_in_line": "Leg height"
+   }
+  },
+  "wide_legged_forward_fold": {
+   "name": "Wide-Legged Forward Fold (Prasarita Padottanasana)",
+   "hold": 20,
+   "view": "front",
+   "hint": null,
+   "category": "standing",
+   "checks": {
+    "left_leg_straight": "Left leg",
+    "right_leg_straight": "Right leg",
+    "feet_wide": "Leg width",
+    "folded_forward": "Fold"
+   }
+  },
+  "reverse_table_top": {
+   "name": "Reverse Table Top (Ardha Purvottanasana)",
+   "hold": 15,
+   "view": "side",
+   "hint": "Sit with your left side to the camera, hands and feet flat on the floor, then lift your hips.",
+   "category": "strength",
+   "checks": {
+    "hips_lifted": "Hips",
+    "knees_bent": "Knees",
+    "arms_upright": "Arms"
+   }
+  },
+  "knees_to_chest": {
+   "name": "Knees to Chest (Apanasana)",
+   "hold": 30,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera and hug your knees. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "floor",
+   "checks": {
+    "back_flat": "Back",
+    "knees_close": "Hips",
+    "knees_folded": "Knees"
+   }
+  },
+  "reclining_hand_to_big_toe": {
+   "name": "Reclining Hand to Big Toe (Supta Padangusthasana)",
+   "hold": 20,
+   "view": "side",
+   "hint": "Lie on your back with your left side to the camera and raise your left leg, holding the toe or a strap. Place the camera low, at about floor height, so your whole body is in view.",
+   "category": "floor",
+   "checks": {
+    "back_flat": "Back",
+    "raised_leg_straight": "Raised leg",
+    "leg_height": "Leg height"
+   }
   }
  }
 }

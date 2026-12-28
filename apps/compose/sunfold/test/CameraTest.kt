@@ -1,5 +1,7 @@
 package sunfold
 
+import core.License
+import core.RecordCopy
 import core.Prefs
 import core.Voice
 import core.Link
@@ -23,7 +25,10 @@ class CameraTest {
         override fun say(text: String) {}
         override fun stop() {}
     }
-    private val model = Model(true, prefs, silent, null, {}, { receive, _ ->
+    private var time = 1_000_000L
+    private var record: String? = null
+    private val model = model()
+    private fun model(license: License? = License("sunfold", listOf(RecordCopy({ record }) { record = it })) { time }) = Model(true, prefs, silent, null, {}, license, { receive, _ ->
         answer = receive
         object : Link {
             override fun send(command: String, vararg fields: Pair<String, Any?>) { if (command == "camera") on = fields.toMap()["on"] as Boolean }
@@ -31,9 +36,11 @@ class CameraTest {
         }
     })
 
-    @BeforeTest fun setUp() {
-        answer("library", Json.parseToJsonElement("""{"programme":{"id":"w","title":"W","days":[{"label":"Day 1","poses":["a","b"]}]},"today":0,
+    private fun library() = answer("library", Json.parseToJsonElement("""{"programme":{"id":"w","title":"W","days":[{"label":"Day 1","poses":["a","b"]}]},"today":0,
             "poses":{"a":{"name":"A","hold":30.0,"view":"front","category":"standing"},"b":{"name":"B","hold":30.0,"view":"front","category":"standing"}}}""").jsonObject)
+
+    @BeforeTest fun setUp() {
+        library()
         model.begin(listOf("a", "b"), 0)
         model.start()
         assertTrue(on)
@@ -65,6 +72,35 @@ class CameraTest {
         opened(); answer("slept", JsonObject(emptyMap()))
         assertEquals(Stage.Paused, model.stage); assertFalse(on)
         model.togglePause(); opened(); assertTrue(on)
+    }
+
+    @Test fun endedTrialNeverCutsARunningPractice() {
+        opened(); time += 8 * 86_400
+        model.togglePause(); model.togglePause(); opened()
+        assertEquals(Stage.Ready, model.stage); assertTrue(on)
+        assertFalse(model.license!!.asking)
+    }
+
+    @Test fun endedTrialStartsNothingNew() {
+        model.stop(); time += 8 * 86_400
+        model.begin(listOf("a"))                          // a single pose, and a day of the week
+        model.begin(listOf("a", "b"), 0)
+        assertEquals(Stage.Off, model.stage); assertTrue(model.license!!.asking); assertFalse(on)
+    }
+
+    @Test fun trialEndingBeforeStartStopsTheStart() {
+        model.stop(); model.begin(listOf("a"))
+        time += 8 * 86_400
+        model.withCamera = false
+        model.start()
+        assertEquals(Stage.Setup, model.stage); assertTrue(model.license!!.asking)
+    }
+
+    @Test fun phonesHaveNoTrial() {
+        record = null
+        val phone = model(null); library()
+        phone.begin(listOf("a"))
+        assertEquals(Stage.Setup, phone.stage); assertNull(record)
     }
 
     @Test fun pauseResumeAndEnd() {

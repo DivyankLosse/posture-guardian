@@ -22,6 +22,8 @@ import com.sun.jna.ptr.IntByReference
 import java.awt.Window
 import java.io.File
 import java.io.RandomAccessFile
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.Executors
 import java.util.prefs.Preferences
 import javax.swing.Timer
@@ -86,6 +88,19 @@ class Store(app: String) : Prefs {
 
 /** Small files of the app itself. History is kept by the engine. */
 fun folder(app: String) = File(System.getenv("DATA_FOLDER") ?: System.getenv("LOCALAPPDATA") ?: System.getProperty("java.io.tmpdir"), app).apply { mkdirs() }
+
+/** The trial record: a file in the app's folder and, outside test runs, the system's settings store. */
+fun desktopLicense(app: String): License {
+    val file = File(folder(app.replaceFirstChar(Char::uppercase)), "license.json")
+    val places = mutableListOf(RecordCopy({ file.takeIf { it.exists() }?.readText() }) { text ->
+        // Written beside the old file and then exchanged, so half a file is never left.
+        val fresh = File(file.path + ".tmp")
+        fresh.writeText(text)
+        Files.move(fresh.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    })
+    if (System.getenv("DATA_FOLDER") == null) Preferences.userRoot().node("local/$app").let { node -> places += RecordCopy({ node.get("license", null) }) { node.put("license", it) } }
+    return License(app, places)
+}
 
 /** Keeps one copy running. A second launch asks the first to come forward, then leaves. */
 class Single(app: String, private val show: () -> Unit) {

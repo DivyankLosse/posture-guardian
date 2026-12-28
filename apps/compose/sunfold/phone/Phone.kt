@@ -257,7 +257,7 @@ private val kinds = listOf("standing" to "Standing", "balance" to "Balance", "st
     Box(Modifier.fillMaxWidth().height(1.dp).background(SunfoldColor.line))
     // Says plainly what is missing until the pose checks run on phones.
     Words("Camera checks are not ready on phones yet", 16.sp, Modifier.padding(top = 14.dp), weight = FontWeight.Medium)
-    Words("Sunfold keeps time and does not check your pose. The camera stays off.", 14.sp, Modifier.padding(top = 3.dp), color = SunfoldColor.ink2, line = 1.4f)
+    Words("${AppInfo.sunfold} keeps time and does not check your pose. The camera stays off.", 14.sp, Modifier.padding(top = 3.dp), color = SunfoldColor.ink2, line = 1.4f)
 }
 
 private fun practiceSun(w: Dp, h: Dp) = if (w > h) Place(w.value * 0.4f, h.value * 0.47f, h.value * 0.74f) else Place(w.value * 0.5f, h.value * 0.335f, min(w.value * 0.78f, h.value * 0.4f))

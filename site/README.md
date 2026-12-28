@@ -1,6 +1,6 @@
 # Posture Guardian website
 
-The product site for Keel (desk posture) and Sunfold (guided yoga). It is live at https://divyanklosse.github.io/posture-guardian/ since 22 December 2026.
+The product site for Care Up (desk posture, called Keel before) and Sunfold (guided yoga). It is live at https://divyanklosse.github.io/posture-guardian/ since 22 December 2026.
 
     npm install
     npm run dev       # http://127.0.0.1:5173
@@ -11,7 +11,7 @@ The product site for Keel (desk posture) and Sunfold (guided yoga). It is live a
 
 | Page | What it is |
 |---|---|
-| `index.html` | The story: opening horizon, the everyday problem, Keel and Sunfold (each with its real window alongside), how it works (pinned, one station per stretch of scroll), the screens line (a slow continuous loop: Keel's board and screens, then Sunfold's; it runs without stopping, and idles only while off screen), devices, FAQ, and the download chooser as the closing invitation. Privacy details live on `privacy.html`. Install steps live only on the download page. |
+| `index.html` | The story: opening horizon, the everyday problem, Care Up and Sunfold (each with its real window alongside), every pose, how it works (pinned, one station per stretch of scroll), the screens line (a slow continuous loop: Care Up's board and screens, then Sunfold's; it runs without stopping, and idles only while off screen), devices, FAQ, and the download chooser as the closing invitation. Privacy details live on `privacy.html`. Install steps live only on the download page. |
 | `download.html` | The download center on its own: chooser, system requirements, checksums, install steps per system and how to remove the apps. Supports `?app=keel|sunfold&os=macos|windows|android|iphone`. |
 | `release-notes.html` | Notes for each published version. |
 | `support.html`, `privacy.html`, `terms.html` | Simple pages linked from every footer. |

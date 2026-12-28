@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = "https://github.com/DivyankLosse/posture-guardian/releases"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAC = dict(format="DMG", minimumOS="macOS 15", architectures=["arm64"], signing="ad-hoc, not notarised",
            tested="Installed and started on an Apple silicon Mac")
 WINDOWS = dict(format="EXE installer", minimumOS="Windows 10, 64-bit", architectures=["x64"], signing="unsigned",
@@ -23,7 +23,7 @@ WINDOWS = dict(format="EXE installer", minimumOS="Windows 10, 64-bit", architect
 ANDROID = dict(format="APK", minimumOS="Android 8", architectures=["any"], signing="test key",
                tested="Run on a virtual phone with Android 15; not yet on a real phone")
 APPS = {
-    "keel": ("Keel", {"macos": ("macOS", "Keel.dmg", MAC), "windows": ("Windows", "Keel-Setup.exe", WINDOWS)}),
+    "keel": ("Care Up", {"macos": ("macOS", "CareUp.dmg", MAC), "windows": ("Windows", "CareUp-Setup.exe", WINDOWS)}),
     "sunfold": ("Sunfold", {"macos": ("macOS", "Sunfold.dmg", MAC), "windows": ("Windows", "Sunfold-Setup.exe", WINDOWS),
                             "android": ("Android", "Sunfold.apk", ANDROID), "iphone": ("iPhone", None, {})}),
 }

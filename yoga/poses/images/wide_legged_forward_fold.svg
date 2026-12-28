@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="200" height="320" role="img" aria-label="Wide-Legged Forward Fold (Prasarita Padottanasana), line figure.">
+  <rect width="200" height="320" fill="#211E1A"/>
+  <line x1="20" y1="286" x2="180" y2="286" stroke="#3A352F" stroke-width="1.5"/>
+  <g fill="none" stroke="#9C9689" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="116" y1="205" x2="122" y2="240"/>
+    <line x1="122" y1="240" x2="120" y2="272"/>
+    <line x1="112" y1="150" x2="138" y2="215"/>
+    <line x1="138" y1="215" x2="164" y2="280"/>
+    <line x1="84" y1="205" x2="78" y2="240"/>
+    <line x1="78" y1="240" x2="80" y2="272"/>
+    <line x1="88" y1="150" x2="62" y2="215"/>
+    <line x1="62" y1="215" x2="36" y2="280"/>
+    <line x1="116" y1="205" x2="84" y2="205"/>
+    <line x1="112" y1="150" x2="88" y2="150"/>
+    <line x1="100" y1="205" x2="100" y2="150"/>
+    <circle cx="100" cy="233" r="17"/>
+  </g>
+  <g fill="#C9A227">
+    <circle cx="164" cy="280" r="5"/>
+    <circle cx="112" cy="150" r="5"/>
+    <circle cx="138" cy="215" r="5"/>
+    <circle cx="116" cy="205" r="5"/>
+    <circle cx="36" cy="280" r="5"/>
+    <circle cx="88" cy="150" r="5"/>
+    <circle cx="62" cy="215" r="5"/>
+  </g>
+</svg>

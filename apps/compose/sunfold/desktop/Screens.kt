@@ -37,6 +37,8 @@ private fun inSky(model: Model) = model.questions != null || model.stage == Stag
 
 fun keys(event: KeyEvent, model: Model): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
+    // With the dialog open everything goes to its field, except Escape.
+    if (model.license?.asking == true) return (event.key == Key.Escape).also { if (it) model.license.asking = false }
     val away = model.stage == Stage.Off; val practice = model.practising && model.stage != Stage.Setup
     if (model.questions != null) { if (event.key != Key.Escape || model.editing == null) return false; model.editing = null; return true }
     when {
@@ -100,7 +102,7 @@ fun keys(event: KeyEvent, model: Model): Boolean {
 private val side = 210.dp
 
 @Composable private fun Sidebar(model: Model) = Column(Modifier.padding(8.dp).width(194.dp).fillMaxHeight().floating(RoundedCornerShape(18.dp)).padding(10.dp, 24.dp, 10.dp, 8.dp), Arrangement.spacedBy(4.dp)) {
-    Title("Sunfold", 28.sp, Modifier.padding(start = 14.dp, bottom = 12.dp))
+    Title(AppInfo.sunfold, 28.sp, Modifier.padding(start = 14.dp, bottom = 12.dp))
     for (page in Page.entries) {
         val on = model.page == page
         Box(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp)).background(if (on) SunfoldColor.button else Color.Transparent).clickable(role = Role.Tab) { model.page = page }.semantics { selected = on }.padding(horizontal = 14.dp), Alignment.CenterStart) {
@@ -108,6 +110,11 @@ private val side = 210.dp
         }
     }
     Spacer(Modifier.weight(1f))
+    val license = model.license!!
+    if (license.access !is Access.Active) Column(Modifier.padding(horizontal = 14.dp), Arrangement.spacedBy(6.dp)) {
+        Words(license.line, 13.sp)
+        Pill("Enter key", false, SunfoldColor.button, SunfoldColor.onButton, side = 12.dp, idle = SunfoldColor.tone) { license.asking = true }
+    }
     Words("A missed day waits here. Nothing resets.", 13.sp, Modifier.padding(14.dp))
 }
 
@@ -131,7 +138,7 @@ private val side = 210.dp
                 else Main(if (model.day == model.today) "Start today’s practice" else "Practise this day", Modifier.padding(top = 8.dp)) { model.begin(day.poses, model.day) }
             } else if (model.trouble == Trouble.Engine) {
                 Title("Something did not start", 46.sp, Modifier.widthIn(max = 430.dp))
-                Title("The part of Sunfold that checks poses closed unexpectedly.", 21.sp, Modifier.widthIn(max = 340.dp), 1.3f)
+                Title("The part of ${AppInfo.sunfold} that checks poses closed unexpectedly.", 21.sp, Modifier.widthIn(max = 340.dp), 1.3f)
                 Main("Try again") { model.reopenEngine() }
             } else {
                 Title("Getting ready", 80.sp, Modifier.widthIn(max = 430.dp), 0.98f)
@@ -164,7 +171,7 @@ private val categories = listOf("standing" to "Standing", "balance" to "Balance"
         pose.sanskrit?.let { androidx.compose.foundation.text.BasicText(it, Modifier.padding(top = 4.dp), androidx.compose.ui.text.TextStyle(SunfoldColor.ink, 20.sp, fontFamily = Type.title, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) }
         Words(if (pose.view == "side") "Side on to the camera" else "Facing the camera", 14.sp, Modifier.padding(top = 8.dp))
         Row(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Title("${pose.hold.toInt()}", 52.sp); Words("seconds to hold,\ncounted in good form", 14.sp) }
-        Words("What Sunfold watches", 15.sp, Modifier.padding(bottom = 6.dp), weight = FontWeight.SemiBold)
+        Words("What ${AppInfo.sunfold} watches", 15.sp, Modifier.padding(bottom = 6.dp), weight = FontWeight.SemiBold)
         for (label in pose.checks.values.sorted()) { Box(Modifier.fillMaxWidth().height(1.dp).background(SunfoldColor.line)); Words(label.replaceFirstChar(Char::uppercase), 14.sp, Modifier.padding(vertical = 7.dp)) }
         Main("Practise this pose", Modifier.padding(top = 16.dp)) { model.begin(listOf(model.chosen)) }
     }
@@ -204,8 +211,8 @@ private val categories = listOf("standing" to "Standing", "balance" to "Balance"
 
 @Composable private fun Finish(model: Model) = Box(Modifier.fillMaxSize()) {
     Column(Modifier.padding(start = 84.dp, top = 64.dp), Arrangement.spacedBy(14.dp)) {
-        Title(model.wellDone, 84.sp, Modifier.widthIn(max = 440.dp).semantics { heading() }, 0.98f)
-        Title(model.summary, 24.sp, Modifier.widthIn(max = 350.dp), 1.3f)
+        Title(model.wellDone, 84.sp, Modifier.widthIn(max = 620.dp).semantics { heading() }, 0.98f)
+        Title(model.summary, 24.sp, Modifier.widthIn(max = 600.dp), 1.3f)
         Main("Back to the week", Modifier.padding(top = 10.dp)) { model.backToWeek() }
     }
 }
@@ -215,13 +222,13 @@ private val categories = listOf("standing" to "Standing", "balance" to "Balance"
     Column(Modifier.padding(start = 64.dp, top = 36.dp).width(430.dp)) {
         Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { model.stop() }.padding(vertical = 8.dp).padding(end = 12.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) { Icon(Glyph.Back, 18.dp); Words("Back", 15.sp) }
         Title("Make some room", 62.sp, Modifier.padding(top = 14.dp).wrapContentWidth(Alignment.Start, true).semantics { heading() }, lines = 1)
-        Title("First is ${model.pose?.title ?: ""}. ${if (model.withCamera) model.pose?.hint ?: model.wholeBody else "Sunfold keeps time. It will not check your pose."}", 23.sp, Modifier.padding(top = 10.dp, bottom = 26.dp), 1.3f)
+        Title("First is ${model.pose?.title ?: ""}. ${if (model.withCamera) model.pose?.hint ?: model.wholeBody else "${AppInfo.sunfold} keeps time. It will not check your pose."}", 23.sp, Modifier.padding(top = 10.dp, bottom = 26.dp), 1.3f)
         SwitchRow("Check my pose with the camera", "Pictures stay on this computer and are never saved.", model.withCamera) { model.withCamera = it }
         SwitchRow("Speak to me", "Pose names, corrections and the last seconds, aloud.", model.voice) { model.voice = it }
         model.trouble?.let { trouble ->
             Column(Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SunfoldColor.card).padding(14.dp), Arrangement.spacedBy(8.dp)) {
                 val (text, action) = if (trouble == Trouble.NoCamera) "No camera answered. Connect one, close the app that is using it, or turn the camera off above and follow the timer. Windows may also be blocking it." to "Open camera settings"
-                                     else "The part of Sunfold that checks poses closed unexpectedly. Poses you finished are saved." to "Restart it"
+                                     else "The part of ${AppInfo.sunfold} that checks poses closed unexpectedly. Poses you finished are saved." to "Restart it"
                 Words(text, 14.sp, line = 1.4f)
                 Pill(action, false, SunfoldColor.button, SunfoldColor.onButton, idle = SunfoldColor.tone) { if (trouble == Trouble.NoCamera) openCameraSettings() else model.reopenEngine() }
             }
